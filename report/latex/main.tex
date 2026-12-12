@@ -623,7 +623,7 @@ Trừ khi ghi rõ, mọi độ đo đều tính ở mức bệnh nhân: xác su�
   \item \textbf{AUPRC}: diện tích dưới đường Precision--Recall của từng bệnh, tính bằng quy tắc hình thang như bài báo, rồi lấy trung bình 7 bệnh.
   \item \textbf{AP} (Average Precision): cũng là diện tích dưới đường Precision--Recall nhưng tính theo bậc thang. Hai cách có thể cho số khác nhau, nhất là khi có ít ca dương hoặc nhiều điểm số trùng nhau (ví dụ khi luôn đoán một giá trị), nên chỗ nào dùng AP báo cáo sẽ ghi rõ.
   \item \textbf{Sensitivity và Specificity}: tỉ lệ người có bệnh được phát hiện, và tỉ lệ người không bệnh được nhận đúng là không bệnh.
-  \item \textbf{Khoảng tin cậy 95\%}: lấy mẫu lại bệnh nhân có hoàn lại (bootstrap) 2.000 lần, lấy phân vị 2,5 và 97,5. Riêng kiểm định so sánh hai mô hình (Mục~\ref{sec:paired}) dùng 10.000 lần để ước lượng giá trị $p$ nhỏ chính xác hơn.
+  \item \textbf{Khoảng tin cậy 95\%}: lặp lại 2.000 lần việc lấy ngẫu nhiên 216 bệnh nhân (có hoàn lại, một người có thể được chọn nhiều lần), mỗi lần tính lại độ đo trên mẫu đó; khoảng tin cậy là khoảng từ giá trị thứ 2,5\% đến 97,5\% của 2.000 kết quả. Riêng so sánh hai mô hình (Mục~\ref{sec:paired}) lặp 10.000 lần để ước lượng $p$ nhỏ chính xác hơn.
 \end{itemize}
 
 \section{Kết quả sau từng bước cải tiến (v1--v6)}
@@ -750,7 +750,7 @@ Holdout chỉ có 43 bệnh nhân, nên kết quả trên một lần chia có t
   \end{tabular}
 \end{table}
 
-\textbf{Đánh giá chéo trên cả 216 bệnh nhân} (Bảng~\ref{tab:cv5}). Trên 216 bệnh nhân, AUC thấp hơn trên holdout (0,65 đến 0,72 so với 0,78 đến 0,81), một phần vì cấu hình đã được chọn theo kết quả trên holdout. Mô hình kết hợp nhãn bệnh nhân và nhãn từng đĩa đạt AUC 0,724, khoảng tin cậy 95\% (bootstrap 2.000 lần) từ 0,687 đến 0,757, nằm trên AUC của mọi cấu hình trong bài báo (đây chỉ là đối chiếu tham khảo, không phải kiểm định, vì số của bài báo đo trên tập test khác; xem Mục~\ref{sec:limits}). Mô hình kết hợp lấy trung bình xác suất của 3 mạng với trọng số bằng nhau: 1 mạng nhãn từng đĩa + lấy mẫu cân bằng và 2 mạng nhãn bệnh nhân, nên mô hình nhãn bệnh nhân chiếm 2/3 trọng số dù AUC thấp hơn. Mạng nhãn bệnh nhân thứ hai không phải bản chạy lại với seed khác mà dùng cấu hình điều chỉnh: tốc độ học của ViT $5\times10^{-6}$, weight decay 0,05, 12 epoch, Dropout 0,5 và thêm xoay, co giãn, dịch ảnh nhẹ; nó đạt AUC 0,628. Cách gán trọng số này không được chọn theo dữ liệu. Precision và Recall trong bảng này tính trung bình theo bệnh, khác cách tính của bài báo (trung bình theo bệnh nhân), nên không so với số của bài báo.
+\textbf{Đánh giá chéo trên cả 216 bệnh nhân} (Bảng~\ref{tab:cv5}). Trên 216 bệnh nhân, AUC thấp hơn trên holdout (0,65 đến 0,72 so với 0,78 đến 0,81), một phần vì cấu hình đã được chọn theo kết quả trên holdout. Mô hình kết hợp nhãn bệnh nhân và nhãn từng đĩa đạt AUC 0,724, khoảng tin cậy 95\% (lặp lại 2.000 lần theo cách trên) từ 0,687 đến 0,757, nằm trên AUC của mọi cấu hình trong bài báo (đây chỉ là đối chiếu tham khảo, không phải kiểm định, vì số của bài báo đo trên tập test khác; xem Mục~\ref{sec:limits}). Mô hình kết hợp lấy trung bình xác suất của 3 mạng với trọng số bằng nhau: 1 mạng nhãn từng đĩa + lấy mẫu cân bằng và 2 mạng nhãn bệnh nhân, nên mô hình nhãn bệnh nhân chiếm 2/3 trọng số dù AUC thấp hơn. Mạng nhãn bệnh nhân thứ hai không phải bản chạy lại với seed khác mà dùng cấu hình điều chỉnh: tốc độ học của ViT $5\times10^{-6}$, weight decay 0,05, 12 epoch, Dropout 0,5 và thêm xoay, co giãn, dịch ảnh nhẹ; nó đạt AUC 0,628. Cách gán trọng số này không được chọn theo dữ liệu. Precision và Recall trong bảng này tính trung bình theo bệnh, khác cách tính của bài báo (trung bình theo bệnh nhân), nên không so với số của bài báo.
 
 \begin{table}[H]
   \centering
@@ -774,11 +774,11 @@ Holdout chỉ có 43 bệnh nhân, nên kết quả trên một lần chia có t
 \textbf{Dùng cả lấy mẫu cân bằng lẫn trọng số trong loss.} Mô hình nhãn từng đĩa + lấy mẫu cân bằng lúc này dùng cùng lúc hai cách: lấy mẫu cân bằng và trọng số cho bệnh hiếm trong loss. Bản thử bỏ trọng số, chỉ giữ lấy mẫu. AUC giảm từ 0,702 xuống 0,681, nhưng chênh lệch này có thể do ngẫu nhiên ($p = 0{,}20$, Bảng~\ref{tab:paired_boot}). Mục~\ref{sec:imbalance} trả lời lại câu hỏi này kỹ hơn và cuối cùng chọn cấu hình \textit{Chỉ lấy mẫu}.
 
 \subsection{Kiểm định chênh lệch giữa các mô hình}\label{sec:paired}
-Bảng~\ref{tab:paired_boot} so sánh từng cặp mô hình bằng bootstrap bắt cặp (10.000 lần lấy mẫu lại 216 bệnh nhân, $p$ hai phía, chưa hiệu chỉnh cho nhiều phép kiểm định). Mô hình nhãn từng đĩa + lấy mẫu cân bằng tốt hơn mô hình nhãn bệnh nhân có ý nghĩa thống kê ($p = 0{,}011$); lưu ý hai mô hình khác nhau cả ở cách cắt ảnh, cách gán nhãn và cách lấy mẫu. Mô hình kết hợp hơn mô hình nhãn từng đĩa + lấy mẫu cân bằng 0,022 AUC, nhưng chưa đạt mức ý nghĩa 0,05 ($p = 0{,}051$). Chênh lệch với bản bỏ trọng số bệnh hiếm không có ý nghĩa thống kê ($p = 0{,}20$).
+Bảng~\ref{tab:paired_boot} so sánh từng cặp mô hình bằng cách lặp lại 10.000 lần việc lấy ngẫu nhiên 216 bệnh nhân; mỗi lần tính chênh lệch AUC của hai mô hình trên cùng mẫu, $p$ hai phía, chưa hiệu chỉnh cho nhiều phép kiểm định. Mô hình nhãn từng đĩa + lấy mẫu cân bằng tốt hơn mô hình nhãn bệnh nhân có ý nghĩa thống kê ($p = 0{,}011$); lưu ý hai mô hình khác nhau cả ở cách cắt ảnh, cách gán nhãn và cách lấy mẫu. Mô hình kết hợp hơn mô hình nhãn từng đĩa + lấy mẫu cân bằng 0,022 AUC, nhưng chưa đạt mức ý nghĩa 0,05 ($p = 0{,}051$). Chênh lệch với bản bỏ trọng số bệnh hiếm không có ý nghĩa thống kê ($p = 0{,}20$).
 
 \begin{table}[H]
   \centering
-  \caption[Chênh lệch giữa hai mô hình (bootstrap bắt cặp)]{Chênh lệch giữa hai mô hình trên cùng 216 bệnh nhân. $\Delta$ tính trên toàn bộ 216 bệnh nhân, từ số chưa làm tròn của hai dòng tương ứng ở Bảng~\ref{tab:cv5}; khoảng tin cậy và $p$ lấy từ bootstrap bắt cặp 10.000 lần.}
+  \caption[Chênh lệch giữa hai mô hình trên cùng bệnh nhân]{Chênh lệch giữa hai mô hình trên cùng 216 bệnh nhân. $\Delta$ tính trên toàn bộ 216 bệnh nhân, từ số chưa làm tròn của hai dòng tương ứng ở Bảng~\ref{tab:cv5}; khoảng tin cậy và $p$ lấy từ 10.000 lần lặp lại trên cùng 216 bệnh nhân.}
   \label{tab:paired_boot}
   \renewcommand{\arraystretch}{1.2}
   \resizebox{\textwidth}{!}{%
@@ -902,7 +902,7 @@ Bảng~\ref{tab:hyp_summary} tóm tắt kết quả kiểm tra sáu giả thuy�
     H3 & Cắt vùng cột sống bằng mask & AUC 0,705 lên 0,780; Precision trung bình theo bệnh 0,613 lên 0,752 (holdout) & Chấp nhận \\
     H4 & Dùng nhãn từng đĩa & Holdout: AUC \texttt{disc\_herniation} 0,46 lên 0,62. 216 bệnh nhân: nhãn từng đĩa + lấy mẫu cân bằng hơn mô hình nhãn bệnh nhân 0,052 AUC, $p = 0{,}011$, nhưng mô hình này còn khác mô hình nhãn bệnh nhân ở cách cắt ảnh và lấy mẫu & Chấp nhận có điều kiện (khác cả cách cắt ảnh và lấy mẫu) \\
     H5 & Lấy mẫu cân bằng để dùng được ngưỡng 0,70 & Holdout: Recall ở ngưỡng 0,70 (trung bình theo bệnh) tăng từ 0,320 lên 0,741. Nhưng trên 216 bệnh nhân, hai bệnh hiếm vẫn gần như không được báo ở ngưỡng 0,70 & Chấp nhận một phần \\
-    H6 & Kết hợp mô hình nhãn bệnh nhân và nhãn từng đĩa & 216 bệnh nhân: mô hình kết hợp đạt AUC 0,724 (khoảng tin cậy 95\% từ 0,687 đến 0,757); hơn mô hình nhãn bệnh nhân với $p < 0{,}001$; nhưng chỉ hơn mô hình nhãn từng đĩa 0,022 AUC (0,724 so với 0,702; bootstrap bắt cặp $p = 0{,}051$, khoảng tin cậy của chênh lệch từ $-0{,}0001$ đến $+0{,}0425$), và mô hình cuối không dùng cách kết hợp này & Chấp nhận một phần \\
+    H6 & Kết hợp mô hình nhãn bệnh nhân và nhãn từng đĩa & 216 bệnh nhân: mô hình kết hợp đạt AUC 0,724 (khoảng tin cậy 95\% từ 0,687 đến 0,757); hơn mô hình nhãn bệnh nhân với $p < 0{,}001$; nhưng chỉ hơn mô hình nhãn từng đĩa 0,022 AUC (0,724 so với 0,702; lặp lại 10.000 lần, $p = 0{,}051$, khoảng tin cậy của chênh lệch từ $-0{,}0001$ đến $+0{,}0425$), và mô hình cuối không dùng cách kết hợp này & Chấp nhận một phần \\
     \bottomrule
   \end{tabular}
 \end{table}

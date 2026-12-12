@@ -79,7 +79,7 @@ Mô hình & AUC (gộp lớn nhất) & AUC (gộp trung bình) & AP & Precision 
 \end{tabular}
 \end{adjustbox}
 \end{table}
-Hai seed lệch nhau 0,05 AUC. So với \textit{Chỉ lấy mẫu} (gộp lớn nhất, 0,568), ensemble gộp trung bình tăng AUC của \texttt{disc\_herniation} thêm 0,065 (tính từ số chưa làm tròn), nhưng khoảng tin cậy 95\% (bootstrap 2.000 lần theo bệnh nhân) là từ $-0{,}026$ đến $+0{,}154$, có chứa 0. Vì vậy mức tăng có cùng hướng ở cả hai seed nhưng chưa đủ chắc chắn về mặt thống kê.
+Hai seed lệch nhau 0,05 AUC. So với \textit{Chỉ lấy mẫu} (gộp lớn nhất, 0,568), ensemble gộp trung bình tăng AUC của \texttt{disc\_herniation} thêm 0,065 (tính từ số chưa làm tròn), nhưng khoảng tin cậy 95\% (lặp lại 2.000 lần theo bệnh nhân) là từ $-0{,}026$ đến $+0{,}154$, có chứa 0. Vì vậy mức tăng có cùng hướng ở cả hai seed nhưng chưa đủ chắc chắn về mặt thống kê.
 
 \subsection{Cấu hình mô hình cuối}
 \label{sec:final_model}
@@ -138,7 +138,7 @@ SPIDER\_225 được đoán đúng cả 7 bệnh. SPIDER\_209 mắc cả 7 bện
 \section{So sánh với bài báo gốc}
 \label{sec:compare}
 \label{sec:hernia_protocol}
-Bảng~\ref{tab:hernia_protocol} so sánh mô hình cuối với bài báo theo cách đánh giá mô tả trong bài báo: ngưỡng 0,70; Precision và Recall tính trung bình theo bệnh nhân (công thức 17--18 của bài báo); AUC trung bình 7 bệnh; AUPRC tính bằng phương pháp hình thang. Số trong ngoặc là khoảng tin cậy 95\% bằng bootstrap 2.000 lần theo bệnh nhân (Mục~\ref{sec:metrics}).
+Bảng~\ref{tab:hernia_protocol} so sánh mô hình cuối với bài báo theo cách đánh giá mô tả trong bài báo: ngưỡng 0,70; Precision và Recall tính trung bình theo bệnh nhân (công thức 17--18 của bài báo); AUC trung bình 7 bệnh; AUPRC tính bằng phương pháp hình thang. Số trong ngoặc là khoảng tin cậy 95\% bằng cách lặp lại 2.000 lần theo bệnh nhân (Mục~\ref{sec:metrics}).
 
 \begin{table}[H]
 \centering
