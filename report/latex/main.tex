@@ -476,10 +476,10 @@ Hình~\ref{fig:arch_pipeline} là sơ đồ mô hình cuối của đề tài.
   \label{fig:arch_pipeline}
 \end{figure}
 
-Mô hình cuối gồm ba mạng có cùng kiến trúc (mạng ảnh ViT-B/16 và nhánh văn bản PubMedBERT của BiomedCLIP, cùng một đầu MLP), chỉ khác dữ liệu đầu vào và seed. Cả ba mạng đều được huấn luyện trên đủ 7 bệnh và cho ra 7 xác suất; khi ghép, mỗi mạng chỉ giữ các đầu ra được dùng:
+Mô hình cuối dùng ba mạng học sâu, cùng thiết kế: ảnh ViT-B/16 và nhánh văn bản PubMedBERT (đóng băng) của BiomedCLIP, nối với cùng một đầu MLP. Cả ba mạng đều được huấn luyện trên đủ 7 bệnh và xuất 7 xác suất; khi ghép, mỗi mạng chỉ giữ đầu ra cần dùng:
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{\textit{Chỉ lấy mẫu}} cung cấp 6 bệnh: \texttt{disc\_degeneration}, \texttt{disc\_narrowing}, \texttt{disc\_bulging}, \texttt{spondylolisthesis}, \texttt{modic\_changes}, \texttt{endplate\_irregularity}. Mỗi đĩa đệm được đưa vào dưới dạng 3 lát cắt liền kề ở giữa đĩa.
-  \item \textbf{Hai mạng \textit{Thêm lát hai bên}} cung cấp \texttt{disc\_herniation}. Ngoài 3 lát ở giữa, mỗi đĩa có thêm hai nhóm 3 lát lệch sang trái và sang phải, vì thoát vị thường lệch về một bên. Hai mạng \textit{Thêm lát hai bên} có cùng cấu hình nhưng huấn luyện với hai seed khác nhau; xác suất \texttt{disc\_herniation} là trung bình của hai mạng (ensemble), giúp kết quả ít phụ thuộc vào một lần huấn luyện.
+  \item \textbf{Mạng C1 -- \textit{Chỉ lấy mẫu}} (một mạng): mỗi đĩa được đưa vào bằng 3 lát cắt liền kề quanh lát giữa. Mạng này cung cấp 6 bệnh: \texttt{disc\_degeneration}, \texttt{disc\_narrowing}, \texttt{disc\_bulging}, \texttt{spondylolisthesis}, \texttt{modic\_changes}, \texttt{endplate\_irregularity}; xác suất bệnh nhân là giá trị lớn nhất qua các đĩa.
+  \item \textbf{Hai mạng B1 -- \textit{Thêm lát hai bên}} (hai seed): mỗi đĩa được đưa vào ba lần, mỗi lần 3 lát -- giữa, lệch sang trái và lệch sang phải -- vì thoát vị thường lệch về một bên; ba lần chạy cùng một mạng rồi lấy trung bình. Hai mạng B1 chỉ khác seed; xác suất \texttt{disc\_herniation} là trung bình của hai mạng, rồi trung bình qua các đĩa.
 \end{itemize}
 Cách chọn \textit{Chỉ lấy mẫu} và \textit{Thêm lát hai bên} trình bày ở Mục~\ref{sec:imbalance} và Mục~\ref{sec:hernia}. Các mô hình khác trong Chương 4 (nhãn bệnh nhân, kết hợp nhiều loại mô hình ở H6) chỉ là các bước thử trong quá trình phát triển, không nằm trong mô hình cuối.
 
