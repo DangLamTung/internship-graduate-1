@@ -1,0 +1,414 @@
+{
+  "config": {
+    "classes": [
+      "disc_herniation",
+      "disc_degeneration",
+      "disc_narrowing",
+      "spondylolisthesis",
+      "modic_changes",
+      "disc_bulging",
+      "endplate_irregularity"
+    ],
+    "num_classes": 7,
+    "image_size": 224,
+    "backbone_name": "hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224",
+    "embed_dim": 512,
+    "train_ratio": 0.7,
+    "val_ratio": 0.1,
+    "test_ratio": 0.2,
+    "batch_size": 32,
+    "accum_steps": 2,
+    "lr_vit": 2e-05,
+    "lr_cls": 0.0002,
+    "weight_decay": 0.02,
+    "epochs": 10,
+    "patience": 3,
+    "asl_gamma_neg": 3.0,
+    "asl_gamma_pos": 1.0,
+    "asl_margin": 0.05,
+    "rarity_power": 0.35,
+    "crop_si_factor": 3.2,
+    "crop_ap_factor": 2.4,
+    "crop_min_si": 128,
+    "crop_min_ap": 120,
+    "slices_per_level": 1
+  },
+  "runs": {
+    "BAL_lossweight": {
+      "folds": [
+        {
+          "fold": 1,
+          "n_train": 151,
+          "n_val": 21,
+          "n_test": 44,
+          "best_epoch": 6,
+          "seconds": 78.6,
+          "precision": 0.6702,
+          "recall": 0.7297,
+          "f1": 0.6965,
+          "auc": 0.7234,
+          "auprc": 0.7276
+        },
+        {
+          "fold": 2,
+          "n_train": 152,
+          "n_val": 21,
+          "n_test": 43,
+          "best_epoch": 1,
+          "seconds": 40.5,
+          "precision": 0.5638,
+          "recall": 0.3351,
+          "f1": 0.361,
+          "auc": 0.6423,
+          "auprc": 0.729
+        },
+        {
+          "fold": 3,
+          "n_train": 152,
+          "n_val": 21,
+          "n_test": 43,
+          "best_epoch": 7,
+          "seconds": 94.3,
+          "precision": 0.7723,
+          "recall": 0.6268,
+          "f1": 0.6782,
+          "auc": 0.725,
+          "auprc": 0.8113
+        },
+        {
+          "fold": 4,
+          "n_train": 152,
+          "n_val": 21,
+          "n_test": 43,
+          "best_epoch": 6,
+          "seconds": 86.2,
+          "precision": 0.7705,
+          "recall": 0.6652,
+          "f1": 0.7011,
+          "auc": 0.7435,
+          "auprc": 0.7764
+        },
+        {
+          "fold": 5,
+          "n_train": 152,
+          "n_val": 21,
+          "n_test": 43,
+          "best_epoch": 9,
+          "seconds": 94.7,
+          "precision": 0.8148,
+          "recall": 0.6758,
+          "f1": 0.7176,
+          "auc": 0.7505,
+          "auprc": 0.786
+        }
+      ],
+      "oof": {
+        "th070": {
+          "recall": 0.6062397612016687,
+          "precision": 0.7320834597459679,
+          "f1": 0.6569969978567147,
+          "auc": 0.7019889468592311,
+          "auprc": 0.7438925862526612
+        },
+        "th050": {
+          "recall": 0.9235757600538349,
+          "precision": 0.6609668633889481,
+          "f1": 0.7545295580268521,
+          "auc": 0.7019889468592311,
+          "auprc": 0.7438925862526612
+        },
+        "bootstrap": {
+          "auc_ci95": [
+            0.6651838838295592,
+            0.7349114960383377
+          ],
+          "auprc_ci95": [
+            0.7169176554654197,
+            0.7740046245815592
+          ]
+        },
+        "per_class": [
+          {
+            "class": "disc_herniation",
+            "positives": 65,
+            "tp": 13,
+            "fp": 24,
+            "tn": 127,
+            "fn": 52,
+            "recall": 0.2,
+            "precision": 0.35135135135135137,
+            "f1": 0.2549019607843137,
+            "auc": 0.5573102394294448,
+            "auprc": 0.3547150456100292
+          },
+          {
+            "class": "disc_degeneration",
+            "positives": 149,
+            "tp": 131,
+            "fp": 27,
+            "tn": 40,
+            "fn": 18,
+            "recall": 0.8791946308724832,
+            "precision": 0.8291139240506329,
+            "f1": 0.8534201954397395,
+            "auc": 0.8331162977061004,
+            "auprc": 0.9159854137369456
+          },
+          {
+            "class": "disc_narrowing",
+            "positives": 193,
+            "tp": 173,
+            "fp": 13,
+            "tn": 10,
+            "fn": 20,
+            "recall": 0.8963730569948186,
+            "precision": 0.9301075268817204,
+            "f1": 0.9129287598944591,
+            "auc": 0.7747240369452579,
+            "auprc": 0.9654252681470932
+          },
+          {
+            "class": "spondylolisthesis",
+            "positives": 39,
+            "tp": 9,
+            "fp": 13,
+            "tn": 164,
+            "fn": 30,
+            "recall": 0.23076923076923078,
+            "precision": 0.4090909090909091,
+            "f1": 0.29508196721311475,
+            "auc": 0.6610893814283646,
+            "auprc": 0.26794253037869975
+          },
+          {
+            "class": "modic_changes",
+            "positives": 149,
+            "tp": 94,
+            "fp": 28,
+            "tn": 39,
+            "fn": 55,
+            "recall": 0.6308724832214765,
+            "precision": 0.7704918032786885,
+            "f1": 0.6937269372693727,
+            "auc": 0.6922768706801563,
+            "auprc": 0.8229897450461516
+          },
+          {
+            "class": "disc_bulging",
+            "positives": 200,
+            "tp": 157,
+            "fp": 10,
+            "tn": 6,
+            "fn": 43,
+            "recall": 0.785,
+            "precision": 0.9401197604790419,
+            "f1": 0.8555858310626703,
+            "auc": 0.70375,
+            "auprc": 0.9707255916965041
+          },
+          {
+            "class": "endplate_irregularity",
+            "positives": 177,
+            "tp": 110,
+            "fp": 13,
+            "tn": 26,
+            "fn": 67,
+            "recall": 0.6214689265536724,
+            "precision": 0.8943089430894309,
+            "f1": 0.7333333333333333,
+            "auc": 0.6916558018252934,
+            "auprc": 0.9094645091532051
+          }
+        ]
+      }
+    },
+    "BAL_noweight": {
+      "folds": [
+        {
+          "fold": 1,
+          "n_train": 151,
+          "n_val": 21,
+          "n_test": 44,
+          "best_epoch": 1,
+          "seconds": 42.8,
+          "precision": 0.5968,
+          "recall": 0.6082,
+          "f1": 0.5902,
+          "auc": 0.6864,
+          "auprc": 0.7267
+        },
+        {
+          "fold": 2,
+          "n_train": 152,
+          "n_val": 21,
+          "n_test": 43,
+          "best_epoch": 1,
+          "seconds": 40.6,
+          "precision": 0.564,
+          "recall": 0.4864,
+          "f1": 0.4897,
+          "auc": 0.6523,
+          "auprc": 0.7129
+        },
+        {
+          "fold": 3,
+          "n_train": 152,
+          "n_val": 21,
+          "n_test": 43,
+          "best_epoch": 6,
+          "seconds": 84.9,
+          "precision": 0.7267,
+          "recall": 0.7419,
+          "f1": 0.7254,
+          "auc": 0.7118,
+          "auprc": 0.8176
+        },
+        {
+          "fold": 4,
+          "n_train": 152,
+          "n_val": 21,
+          "n_test": 43,
+          "best_epoch": 4,
+          "seconds": 68.2,
+          "precision": 0.7516,
+          "recall": 0.6521,
+          "f1": 0.6925,
+          "auc": 0.7361,
+          "auprc": 0.7707
+        },
+        {
+          "fold": 5,
+          "n_train": 152,
+          "n_val": 21,
+          "n_test": 43,
+          "best_epoch": 3,
+          "seconds": 59.3,
+          "precision": 0.6541,
+          "recall": 0.596,
+          "f1": 0.6192,
+          "auc": 0.7075,
+          "auprc": 0.7388
+        }
+      ],
+      "oof": {
+        "th070": {
+          "recall": 0.616605090193431,
+          "precision": 0.709143396197648,
+          "f1": 0.6476300130598321,
+          "auc": 0.6811013068137457,
+          "auprc": 0.7385031809032147
+        },
+        "th050": {
+          "recall": 0.9670329670329672,
+          "precision": 0.6513614766402386,
+          "f1": 0.7510602530611433,
+          "auc": 0.6811013068137457,
+          "auprc": 0.7385031809032147
+        },
+        "bootstrap": {
+          "auc_ci95": [
+            0.6394763700896609,
+            0.7213771957998665
+          ],
+          "auprc_ci95": [
+            0.7098836128047713,
+            0.766535847338836
+          ]
+        },
+        "per_class": [
+          {
+            "class": "disc_herniation",
+            "positives": 65,
+            "tp": 9,
+            "fp": 15,
+            "tn": 136,
+            "fn": 56,
+            "recall": 0.13846153846153847,
+            "precision": 0.375,
+            "f1": 0.20224719101123595,
+            "auc": 0.540346408558329,
+            "auprc": 0.3791873456674979
+          },
+          {
+            "class": "disc_degeneration",
+            "positives": 149,
+            "tp": 134,
+            "fp": 36,
+            "tn": 31,
+            "fn": 15,
+            "recall": 0.8993288590604027,
+            "precision": 0.788235294117647,
+            "f1": 0.8401253918495298,
+            "auc": 0.8224982470199339,
+            "auprc": 0.8991203301948716
+          },
+          {
+            "class": "disc_narrowing",
+            "positives": 193,
+            "tp": 177,
+            "fp": 16,
+            "tn": 7,
+            "fn": 16,
+            "recall": 0.917098445595855,
+            "precision": 0.917098445595855,
+            "f1": 0.917098445595855,
+            "auc": 0.7421716602838477,
+            "auprc": 0.9588089642480565
+          },
+          {
+            "class": "spondylolisthesis",
+            "positives": 39,
+            "tp": 5,
+            "fp": 13,
+            "tn": 164,
+            "fn": 34,
+            "recall": 0.1282051282051282,
+            "precision": 0.2777777777777778,
+            "f1": 0.17543859649122806,
+            "auc": 0.6447196870925684,
+            "auprc": 0.2569978641743539
+          },
+          {
+            "class": "modic_changes",
+            "positives": 149,
+            "tp": 86,
+            "fp": 22,
+            "tn": 45,
+            "fn": 63,
+            "recall": 0.5771812080536913,
+            "precision": 0.7962962962962963,
+            "f1": 0.669260700389105,
+            "auc": 0.6784533707302414,
+            "auprc": 0.8281961401588128
+          },
+          {
+            "class": "disc_bulging",
+            "positives": 200,
+            "tp": 173,
+            "fp": 7,
+            "tn": 9,
+            "fn": 27,
+            "recall": 0.865,
+            "precision": 0.9611111111111111,
+            "f1": 0.9105263157894737,
+            "auc": 0.7350000000000001,
+            "auprc": 0.967765676486224
+          },
+          {
+            "class": "endplate_irregularity",
+            "positives": 177,
+            "tp": 140,
+            "fp": 25,
+            "tn": 14,
+            "fn": 37,
+            "recall": 0.7909604519774012,
+            "precision": 0.8484848484848485,
+            "f1": 0.8187134502923976,
+            "auc": 0.6045197740112995,
+            "auprc": 0.8794459453926853
+          }
+        ]
+      }
+    }
+  }
+}

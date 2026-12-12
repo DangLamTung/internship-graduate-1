@@ -1,0 +1,49 @@
+% ============================================================================
+% Phương án xử lý dữ liệu mất cân bằng
+% ============================================================================
+\section{Phương án xử lý dữ liệu mất cân bằng}
+\label{sec:imbalance}
+
+Mục này chọn mô hình cho 6 bệnh (trừ \texttt{disc\_herniation}, được xử lý riêng ở Mục~\ref{sec:hernia}); các bảng vẫn báo cáo đủ 7 bệnh. Điểm xuất phát là mô hình kết hợp ở Mục~\ref{sec:per_disease_threshold}: ở ngưỡng 0,70, Recall của \texttt{disc\_herniation} chỉ 2\% và của \texttt{spondylolisthesis} 8\%. Nguyên nhân chính là việc lấy trung bình với hai mô hình nhãn bệnh nhân, vốn cho xác suất bệnh hiếm thấp: tỉ lệ bệnh nhân có xác suất từ 0,70 trở lên với hai bệnh này là 10,6\% và 7,4\% ở mô hình nhãn bệnh nhân thứ nhất, 0,9\% và 0,5\% ở mô hình thứ hai, so với 17,1\% và 10,2\% ở mô hình nhãn từng đĩa. Chỉ riêng mô hình nhãn từng đĩa + lấy mẫu cân bằng (dòng đầu Bảng~\ref{tab:imbalance_rank}) đã có Recall 0,20 và 0,23. Vì vậy sáu cấu hình dưới đây đều là một mô hình nhãn từng đĩa dùng riêng, huấn luyện đủ 10 epoch và dùng checkpoint cuối, không dừng sớm theo validation 21 bệnh nhân (dòng đầu Bảng~\ref{tab:imbalance_rank} là bản có dừng sớm, để đối chiếu; khi thử chọn epoch theo validation, ở một trong 5 phần dữ liệu có 5 trên 6 cấu hình chọn epoch 1).
+
+Sáu cấu hình được so sánh trên cùng mạng và cùng cách chia 5 phần:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{\textit{Lấy mẫu + trọng số}:} lấy mẫu cân bằng theo bệnh và thêm trọng số bệnh hiếm vào loss ($\beta = 0{,}35$).
+  \item \textbf{\textit{Chỉ lấy mẫu}:} chỉ lấy mẫu cân bằng, loss không có trọng số.
+  \item \textbf{\textit{Chỉ trọng số}:} lấy mẫu bình thường, trọng số mạnh hơn ($\beta = 0{,}5$) để bù cho việc bỏ lấy mẫu cân bằng.
+  \item \textbf{DRW}~\cite{cao2019}: lấy mẫu bình thường, bật trọng số bệnh hiếm từ đầu epoch 8. Bài báo gốc bật ở 92,5--95\% số bước; với khoảng 300 bước cập nhật, mốc đó chỉ còn 15 đến 22 bước có trọng số, nên đề tài bật từ đầu epoch 8 (70\% số bước), khác với bài báo gốc. Ý tưởng học biểu diễn trước, cân bằng sau được Kang và cộng sự phân tích~\cite{kang2020}.
+  \item \textbf{\textit{BCE}:} lấy mẫu bình thường, loss BCE có trọng số cho mẫu dương.
+  \item \textbf{\textit{Lấy mẫu theo tổ hợp}:} lấy mẫu cân bằng theo tổ hợp nhãn của từng đĩa, dựa trên OSLP của bài báo gốc. Mọi tổ hợp hiếm được kéo lên gần kích thước trung bình, tương đương mức tăng tối đa $\tau_{\text{sat}}$ (Mục~\ref{sec:paper_method}), có chặn 10 lần.
+\end{itemize}
+DRW và \textit{Lấy mẫu theo tổ hợp} mượn ý tưởng của bài báo nhưng không làm lại y hệt: bài báo nhân trọng số DRW vào nhãn đích mềm của phép ghép ảnh--văn bản và cân bằng theo tổ hợp nhãn của bệnh nhân, còn đề tài nhân vào CB-ASL và cân bằng theo tổ hợp nhãn của từng đĩa. Công thức chi tiết ở Phụ lục~\ref{app:imb_configs}. Kết quả ở Bảng~\ref{tab:imbalance_rank}; AP tính theo bậc thang.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[AUC, AP và Recall bệnh hiếm của 6 cấu hình]{AUC, AP (đánh giá chéo trên 216 bệnh nhân) và Recall / Precision (R / P) của hai bệnh hiếm ở ngưỡng 0,70; ``--'': không có ca nào được báo dương}
+\label{tab:imbalance_rank}
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccccc}
+\toprule
+Cấu hình & AUC TB & AP TB & \texttt{disc\_herniation} AUC / AP & \texttt{spondylolisthesis} AUC / AP & \texttt{disc\_herniation} R / P & \texttt{spondylolisthesis} R / P\\
+\midrule
+\textit{Lấy mẫu + trọng số}, có dừng sớm & 0,702 & 0,747 & 0,557 / 0,366 & 0,661 / 0,279 & 0,20 / 0,35 & 0,23 / 0,41\\
+\textit{Lấy mẫu + trọng số} & 0,725 & \textbf{0,763} & 0,561 / 0,382 & \textbf{0,692} / 0,332 & 0,31 / 0,39 & 0,23 / 0,35\\
+\textit{Chỉ lấy mẫu} & 0,724 & \textbf{0,763} & 0,568 / 0,377 & 0,681 / 0,333 & 0,28 / 0,38 & 0,18 / 0,35\\
+\textit{Chỉ trọng số} & 0,731 & 0,751 & 0,589 / 0,388 & 0,626 / 0,259 & 0 / -- & 0 / --\\
+DRW & 0,726 & 0,745 & 0,563 / 0,356 & 0,613 / 0,250 & 0 / -- & 0 / --\\
+\textit{BCE} & \textbf{0,734} & 0,756 & \textbf{0,595} / 0,398 & 0,662 / 0,291 & 0,06 / 0,33 & 0,05 / 0,33\\
+\textit{Lấy mẫu theo tổ hợp} & 0,726 & 0,760 & 0,592 / \textbf{0,405} & 0,665 / 0,301 & 0,17 / 0,42 & 0,08 / 0,33\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Kết luận:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Bỏ dừng sớm cải thiện AUC.} Cùng cấu hình \textit{Lấy mẫu + trọng số}, huấn luyện đủ 10 epoch nâng AUC từ 0,702 lên 0,725 và Recall \texttt{disc\_herniation} ở ngưỡng 0,70 từ 0,20 lên 0,31. Mức tăng này lớn hơn chênh lệch giữa 6 cách xử lý mất cân bằng.
+  \item \textbf{Lấy mẫu cân bằng là yếu tố quyết định với bệnh hiếm.} Ba cấu hình không lấy mẫu cân bằng (\textit{Chỉ trọng số}, DRW, \textit{BCE}) gần như không báo bệnh hiếm ở ngưỡng 0,70 (Recall 0 đến 0,06), và \textit{Chỉ trọng số}, DRW có AUC \texttt{spondylolisthesis} thấp nhất (0,626 và 0,613, so với 0,681 đến 0,692 khi có lấy mẫu cân bằng). Ngược lại, AUC trung bình 7 bệnh của 6 cấu hình chênh nhau không quá 0,01, nên bản thân hàm loss (CB-ASL hay BCE) không phải yếu tố chính. Mỗi cấu hình chạy một lần (riêng \textit{Chỉ lấy mẫu} chạy thêm một lần cho mô hình cuối), nên chênh lệch từng bệnh cần được kiểm tra lại với nhiều seed.
+  \item \textbf{Chọn \textit{Chỉ lấy mẫu} cho 6 bệnh.} Trên 6 bệnh được dùng, AUC của \textit{Chỉ lấy mẫu}, \textit{Lấy mẫu + trọng số} và \textit{BCE} là 0,750, 0,753 và 0,757, chênh dưới 0,01. \textit{Chỉ lấy mẫu} có cách huấn luyện đơn giản nhất (không trọng số trong loss), và ở ngưỡng 0,70 phát hiện được bệnh hiếm nhiều hơn \textit{BCE} rõ rệt (Recall \texttt{spondylolisthesis} 0,18 so với 0,05). Nếu chọn theo AUC thì \textit{BCE} nhỉnh hơn: ghép với \textit{Thêm lát hai bên}, AUC mô hình cuối là 0,740 thay vì 0,734.
+  \item \textbf{\texttt{disc\_herniation} thấp ở mọi cấu hình} (AUC 0,56 đến 0,60), nên nguyên nhân không nằm ở cách cân bằng dữ liệu. Mục~\ref{sec:hernia} xử lý riêng bệnh này.
+\end{enumerate}

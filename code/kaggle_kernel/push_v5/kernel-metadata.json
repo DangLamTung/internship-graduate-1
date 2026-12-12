@@ -1,0 +1,14 @@
+{
+  "id": "danglamtung199/spider-axis-fix",
+  "title": "SPIDER axis fix",
+  "code_file": "train_spider_v4.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
