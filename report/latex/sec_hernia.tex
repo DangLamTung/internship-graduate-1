@@ -81,7 +81,7 @@ Mô hình & AUC (gộp lớn nhất) & AUC (gộp trung bình) & AP & Precision 
 \end{table}
 Hai seed lệch nhau 0,05 AUC. So với \textit{Chỉ lấy mẫu} (gộp lớn nhất, 0,568), ensemble gộp trung bình tăng AUC của \texttt{disc\_herniation} thêm 0,065 (tính từ số chưa làm tròn), nhưng khoảng tin cậy 95\% (lặp lại 2.000 lần theo bệnh nhân) là từ $-0{,}026$ đến $+0{,}154$, có chứa 0. Vì vậy mức tăng có cùng hướng ở cả hai seed nhưng chưa đủ chắc chắn về mặt thống kê.
 
-\subsection{Cấu hình mô hình cuối}
+\subsection{Cấu hình pipeline cuối cùng}
 \label{sec:final_model}
 Mô hình cuối ghép hai phần: \texttt{disc\_herniation} lấy từ trung bình hai mô hình \textit{Thêm lát hai bên}, sáu bệnh còn lại lấy từ \textit{Chỉ lấy mẫu} (Hình~\ref{fig:arch_pipeline}). Bảng~\ref{tab:hernia_final} so sánh AUC từng bệnh qua ba mô hình (nhãn bệnh nhân, \textit{Chỉ lấy mẫu}, mô hình cuối) trên 216 bệnh nhân và cho kết quả của mô hình cuối khi dùng ngưỡng riêng cho từng bệnh. So với \textit{Chỉ lấy mẫu} dùng một mình (AUC trung bình 0,724, AP 0,763), mô hình cuối đạt AUC 0,734 và AP 0,777; chỉ \texttt{disc\_herniation} thay đổi (AUC 0,568 lên 0,634, AP 0,377 lên 0,478).
 
@@ -169,7 +169,7 @@ Tập test của bài báo & Bài báo, OSLP (AUC cao nhất) & 0,845 & 0,493 & 
 
 Từ Bảng~\ref{tab:hernia_protocol} và Hình~\ref{fig:final_models}, có thể rút ra ba kết luận:
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Trong bốn độ đo của bài báo ICCIES 2026, chỉ AUC là không bị cách đoán hằng số thổi phồng.} Cụ thể, với 5 trong 7 bệnh có tỉ lệ mắc trên 50\%, nếu luôn đoán ``có bệnh'' thì ở ngưỡng 0,70 đã đạt Precision 0,804 và Recall 0,894, còn AUPRC hình thang đạt 0,821; lý do là khi mọi bệnh nhân có cùng điểm, đường Precision--Recall chỉ có hai điểm $(0; 1)$ và $(1; p)$ với $p$ là tỉ lệ mắc, nên diện tích bằng $(1 + p)/2$. Ngược lại, dự đoán hằng số luôn có AUC 0,5. Vì vậy AUC là căn cứ chính để so sánh công bằng; AUPRC chỉ dùng thêm khi mô hình cho xác suất liên tục, lúc đó AUPRC hình thang và AP bậc thang gần nhau (0,774 và 0,777).
+  \item \textbf{Trong bốn metrics của bài báo ICCIES 2026, chỉ AUC là không bị cách đoán hằng số thổi phồng.} Cụ thể, với 5 trong 7 bệnh có tỉ lệ mắc trên 50\%, nếu luôn đoán ``có bệnh'' thì ở ngưỡng 0,70 đã đạt Precision 0,804 và Recall 0,894, còn AUPRC hình thang đạt 0,821; lý do là khi mọi bệnh nhân có cùng điểm, đường Precision--Recall chỉ có hai điểm $(0; 1)$ và $(1; p)$ với $p$ là tỉ lệ mắc, nên diện tích bằng $(1 + p)/2$. Ngược lại, dự đoán hằng số luôn có AUC 0,5. Vì vậy AUC là căn cứ chính để so sánh công bằng; AUPRC chỉ dùng thêm khi mô hình cho xác suất liên tục, lúc đó AUPRC hình thang và AP bậc thang gần nhau (0,774 và 0,777).
   \item \textbf{Mô hình cuối cao hơn rõ các cấu hình của bài báo về AUC:} 0,734 (khoảng tin cậy 95\%: 0,699 đến 0,766) so với 0,570 đến 0,608. Hai kết quả đo trên tập test khác nhau và bài báo không công bố khoảng tin cậy, nên đây là đối chiếu, không phải kiểm định.
   \item \textbf{Ngưỡng chung 0,70 không phù hợp với bệnh hiếm.} Ở ngưỡng này, năm bệnh phổ biến có Recall 0,85 đến 0,97, nhưng \texttt{spondylolisthesis} chỉ 0,18 và \texttt{disc\_herniation} bằng 0 vì xác suất của bệnh này không vượt 0,38. Với ngưỡng riêng cho từng bệnh, Recall của hai bệnh hiếm lên 0,72 (Bảng~\ref{tab:hernia_final}).
 \end{itemize}
