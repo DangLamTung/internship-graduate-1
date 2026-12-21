@@ -4,14 +4,14 @@
 \section{Cải thiện kết quả cho \texttt{disc\_herniation}}
 \label{sec:hernia}
 
-Sau khi chọn \textit{Chỉ lấy mẫu} (Mục~\ref{sec:imbalance}), \texttt{disc\_herniation} vẫn là bệnh có kết quả thấp nhất: AUC chỉ 0,568, gần mức đoán ngẫu nhiên (0,5), trong khi 30\% bệnh nhân mắc bệnh này. Mục này gồm ba bước: phân tích nguyên nhân, thử 4 phương án cải thiện, và huấn luyện lại phương án tốt nhất với seed khác để kiểm tra kết quả có lặp lại hay không. Mọi lần chạy dùng cùng cách chia 5 phần như Mục~\ref{sec:imbalance}, 10 epoch, checkpoint cuối.
+Sau khi chọn \textit{Sampler only} (Mục~\ref{sec:imbalance}), \texttt{disc\_herniation} vẫn là bệnh có kết quả thấp nhất: AUC chỉ 0,568, gần mức đoán ngẫu nhiên (0,5), trong khi 30\% bệnh nhân mắc bệnh này. Mục này gồm ba bước: phân tích nguyên nhân, thử 4 phương án cải thiện, và huấn luyện lại phương án tốt nhất với seed khác để kiểm tra kết quả có lặp lại hay không. Mọi lần chạy dùng cùng cách chia 5 phần như Mục~\ref{sec:imbalance}, 10 epoch, checkpoint cuối.
 
 \subsection{Phân tích nguyên nhân}
 Trước hết cần loại trừ khả năng lỗi nằm ở cách gộp xác suất từ các đĩa lên bệnh nhân. Bảng~\ref{tab:hernia_agg} thử 5 cách gộp; AUC chỉ thay đổi trong khoảng 0,566 đến 0,587, nên cách gộp không phải nguyên nhân.
 
 \begin{table}[H]
 \centering
-\caption[AUC và AP của \texttt{disc\_herniation} với các cách gộp từ đĩa lên bệnh nhân]{AUC và AP của \texttt{disc\_herniation} với các cách gộp từ đĩa lên bệnh nhân (\textit{Chỉ lấy mẫu}, đánh giá chéo trên 216 bệnh nhân). Cột cuối: Precision khi Recall bằng 0,7. Dòng ``Chỉ dùng ảnh T2'': bệnh nhân không có ảnh T2 thì dùng ảnh T1.}
+\caption[AUC và AP của \texttt{disc\_herniation} với các cách gộp từ đĩa lên bệnh nhân]{AUC và AP của \texttt{disc\_herniation} với các cách gộp từ đĩa lên bệnh nhân (\textit{Sampler only}, đánh giá chéo trên 216 bệnh nhân). Cột cuối: Precision khi Recall bằng 0,7. Dòng ``Chỉ dùng ảnh T2'': bệnh nhân không có ảnh T2 thì dùng ảnh T1.}
 \label{tab:hernia_agg}
 \begin{tabular}{lccc}
 \toprule
@@ -29,9 +29,9 @@ Trung bình mọi đĩa & 0,566 & 0,403 & 0,356 \\
 Khi xét từng đĩa (lấy trung bình ảnh T1 và T2 của đĩa), mô hình có vẻ tốt (AUC 0,758), nhưng đó chủ yếu là nhờ đoán theo vị trí: 96 trong 132 ảnh đĩa bị thoát vị (mỗi đĩa có thể có cả ảnh T1 và T2, nên số ảnh nhiều hơn số đĩa) thuộc hai đĩa thấp nhất (thường là L5--S1 và L4--L5), nên mô hình chỉ cần cho điểm cao ở hai đĩa này. Nếu chỉ so các đĩa cùng vị trí với nhau, AUC (tính trên từng ảnh đĩa) chỉ còn 0,52 ở đĩa thấp nhất và 0,64 ở đĩa thứ hai từ dưới lên. Ở 65 bệnh nhân bị thoát vị, ảnh đĩa được mô hình cho điểm cao nhất chỉ đúng là đĩa bị thoát vị ở 26 người (40\%). Một cách chọn cố định, luôn chọn đĩa thứ hai từ dưới lên, đã đúng ở 33 trên 65 người (51\%), cao hơn mô hình. Nói cách khác, mô hình chưa thực sự nhìn ra khối thoát vị. Một lý do có thể là mỗi đĩa chỉ được đưa vào 3 lát cắt ở giữa, trong khi thoát vị thường lệch sang trái hoặc phải.
 
 \subsection{Các phương án cải thiện}
-Bốn thay đổi, mỗi thay đổi thử riêng trên nền \textit{Chỉ lấy mẫu}:
+Bốn thay đổi, mỗi thay đổi thử riêng trên nền \textit{Sampler only}:
 \begin{itemize}[leftmargin=1.5em, itemsep=1pt]
-  \item \textbf{\textit{Thêm lát hai bên}:} mỗi đĩa có thêm hai nhóm 3 lát lệch sang trái và sang phải (lệch khoảng một phần tư bề rộng đĩa), để nhìn thấy thoát vị lệch bên.
+  \item \textbf{\textit{Bilateral slabs}:} mỗi đĩa có thêm hai nhóm 3 lát lệch sang trái và sang phải (lệch khoảng một phần tư bề rộng đĩa), để nhìn thấy thoát vị lệch bên.
   \item \textbf{\textit{Chỉ T2}:} chỉ dùng ảnh T2, loại ảnh thường dùng để đọc thoát vị; bệnh nhân không có ảnh T2 thì dùng ảnh T1.
   \item \textbf{\textit{Khung phía sau}:} dời khung cắt về phía sau đĩa, nơi khối thoát vị chèn vào ống sống.
   \item \textbf{\textit{Thêm 2 khối và trọng số $\times$2}:} huấn luyện thêm 2 khối của ViT (4 thay vì 2) và nhân đôi trọng số của \texttt{disc\_herniation} trong loss.
@@ -48,53 +48,53 @@ Chi tiết kích thước khung cắt ở Phụ lục~\ref{app:imb_configs}.
 \toprule
 Cấu hình & \texttt{disc\_herniation} AUC & AUC (gộp tốt nhất) & \texttt{disc\_herniation} AP & \texttt{spondylolisthesis} AUC & AUC trung bình 7 bệnh \\
 \midrule
-\textit{Chỉ lấy mẫu} & 0,568 & 0,587 & 0,377 & 0,681 & 0,724 \\
+\textit{Sampler only} & 0,568 & 0,587 & 0,377 & 0,681 & 0,724 \\
 \textit{Chỉ T2} & 0,581 & 0,588 & 0,387 & 0,639 & 0,709 \\
 \textit{Thêm 2 khối và trọng số $\times$2} & 0,543 & 0,586 & 0,360 & 0,659 & 0,725 \\
 \textit{Khung phía sau} & 0,595 & 0,604 & 0,354 & \textbf{0,720} & 0,709 \\
-\textbf{\textit{Thêm lát hai bên}} & \textbf{0,619} & \textbf{0,653} & \textbf{0,440} & 0,630 & \textbf{0,731} \\
+\textbf{\textit{Bilateral slabs}} & \textbf{0,619} & \textbf{0,653} & \textbf{0,440} & 0,630 & \textbf{0,731} \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
 \end{table}
-\textit{Thêm lát hai bên} là cách duy nhất cải thiện rõ \texttt{disc\_herniation}. Nhưng \textit{Thêm lát hai bên} làm \texttt{spondylolisthesis} giảm từ 0,681 xuống 0,630. Điều này hợp lý về giải phẫu: trượt đốt sống là đốt sống trên trượt ra trước so với đốt dưới, nhìn rõ nhất ở lát giữa cột sống; các lát lệch sang bên chủ yếu thấy khớp và chân cung, không thấy rõ thân đốt, nên với bệnh này chúng chỉ thêm nhiễu. \textit{Khung phía sau} thì ngược lại, giúp \texttt{spondylolisthesis} (0,720) nhưng không giúp nhiều cho thoát vị. Vì vậy \textit{Thêm lát hai bên} chỉ được dùng cho \texttt{disc\_herniation}, còn 6 bệnh còn lại vẫn lấy từ \textit{Chỉ lấy mẫu}.
+\textit{Bilateral slabs} là cách duy nhất cải thiện rõ \texttt{disc\_herniation}. Nhưng \textit{Bilateral slabs} làm \texttt{spondylolisthesis} giảm từ 0,681 xuống 0,630. Điều này hợp lý về giải phẫu: trượt đốt sống là đốt sống trên trượt ra trước so với đốt dưới, nhìn rõ nhất ở lát giữa cột sống; các lát lệch sang bên chủ yếu thấy khớp và chân cung, không thấy rõ thân đốt, nên với bệnh này chúng chỉ thêm nhiễu. \textit{Khung phía sau} thì ngược lại, giúp \texttt{spondylolisthesis} (0,720) nhưng không giúp nhiều cho thoát vị. Vì vậy \textit{Bilateral slabs} chỉ được dùng cho \texttt{disc\_herniation}, còn 6 bệnh còn lại vẫn lấy từ \textit{Sampler only}.
 
-\subsection{Kiểm chứng phương án \textit{Thêm lát hai bên}}
-Huấn luyện \textit{Thêm lát hai bên} thêm một lần với seed khác, rồi lấy trung bình hai lần (ensemble). Bảng~\ref{tab:hernia_confirm} cho cả hai cách gộp từ đĩa lên bệnh nhân. Với cách lấy giá trị lớn nhất (cách dùng cho mọi bệnh khác), seed 2 chỉ đạt AUC 0,566, không hơn \textit{Chỉ lấy mẫu} (0,568), và ensemble 2 seed đạt 0,579. Nghĩa là \textbf{với cách gộp chuẩn, lợi ích của \textit{Thêm lát hai bên} không lặp lại ở seed thứ hai}. Chỉ khi gộp bằng trung bình qua các đĩa, cả hai seed mới hơn \textit{Chỉ lấy mẫu} (0,653 và 0,604). Cách gộp trung bình được chọn sau khi xem kết quả này, nên là một nguồn khiến kết quả lạc quan hơn thực tế (xem Mục~\ref{sec:limits}). Cách gộp này còn làm xác suất \texttt{disc\_herniation} thấp (không vượt 0,42 ở mỗi seed, 0,38 sau ensemble), nên ở ngưỡng 0,70 mô hình không báo dương ca nào cho bệnh này.
+\subsection{Kiểm chứng phương án \textit{Bilateral slabs}}
+Huấn luyện \textit{Bilateral slabs} thêm một lần với seed khác, rồi lấy trung bình hai lần (ensemble). Bảng~\ref{tab:hernia_confirm} cho cả hai cách gộp từ đĩa lên bệnh nhân. Với cách lấy giá trị lớn nhất (cách dùng cho mọi bệnh khác), seed 2 chỉ đạt AUC 0,566, không hơn \textit{Sampler only} (0,568), và ensemble 2 seed đạt 0,579. Nghĩa là \textbf{với cách gộp chuẩn, lợi ích của \textit{Bilateral slabs} không lặp lại ở seed thứ hai}. Chỉ khi gộp bằng trung bình qua các đĩa, cả hai seed mới hơn \textit{Sampler only} (0,653 và 0,604). Cách gộp trung bình được chọn sau khi xem kết quả này, nên là một nguồn khiến kết quả lạc quan hơn thực tế (xem Mục~\ref{sec:limits}). Cách gộp này còn làm xác suất \texttt{disc\_herniation} thấp (không vượt 0,42 ở mỗi seed, 0,38 sau ensemble), nên ở ngưỡng 0,70 mô hình không báo dương ca nào cho bệnh này.
 
 \begin{table}[H]
 \centering
-\caption[AUC, AP của \texttt{disc\_herniation} với \textit{Thêm lát hai bên} qua 2 seed và hai cách gộp]{\texttt{disc\_herniation} của \textit{Thêm lát hai bên} qua 2 seed, với hai cách gộp từ đĩa lên bệnh nhân (đánh giá chéo trên 216 bệnh nhân). AP và Precision khi Recall 0,7 tính với cách gộp trung bình.}
+\caption[AUC, AP của \texttt{disc\_herniation} với \textit{Bilateral slabs} qua 2 seed và hai cách gộp]{\texttt{disc\_herniation} của \textit{Bilateral slabs} qua 2 seed, với hai cách gộp từ đĩa lên bệnh nhân (đánh giá chéo trên 216 bệnh nhân). AP và Precision khi Recall 0,7 tính với cách gộp trung bình.}
 \label{tab:hernia_confirm}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}p{4.6cm} >{\centering\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{2.4cm} c >{\centering\arraybackslash}p{2.4cm}@{}}
 \toprule
 Mô hình & AUC (gộp lớn nhất) & AUC (gộp trung bình) & AP & Precision khi Recall 0,7 \\
 \midrule
-\textit{Chỉ lấy mẫu} & 0,568 & 0,566 & 0,403 & 0,356 \\
-\textit{Thêm lát hai bên} seed 1 & 0,619 & 0,653 & 0,504 & 0,410 \\
-\textit{Thêm lát hai bên} seed 2 & 0,566 & 0,604 & 0,445 & 0,315 \\
+\textit{Sampler only} & 0,568 & 0,566 & 0,403 & 0,356 \\
+\textit{Bilateral slabs} seed 1 & 0,619 & 0,653 & 0,504 & 0,410 \\
+\textit{Bilateral slabs} seed 2 & 0,566 & 0,604 & 0,445 & 0,315 \\
 \textbf{Trung bình 2 seed (ensemble)} & 0,579 & \textbf{0,634} & \textbf{0,478} & 0,371 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
 \end{table}
-Hai seed lệch nhau 0,05 AUC. So với \textit{Chỉ lấy mẫu} (gộp lớn nhất, 0,568), ensemble gộp trung bình tăng AUC của \texttt{disc\_herniation} thêm 0,065 (tính từ số chưa làm tròn), nhưng khoảng tin cậy 95\% (lặp lại 2.000 lần theo bệnh nhân) là từ $-0{,}026$ đến $+0{,}154$, có chứa 0. Vì vậy mức tăng có cùng hướng ở cả hai seed nhưng chưa đủ chắc chắn về mặt thống kê.
+Hai seed lệch nhau 0,05 AUC. So với \textit{Sampler only} (gộp lớn nhất, 0,568), ensemble gộp trung bình tăng AUC của \texttt{disc\_herniation} thêm 0,065 (tính từ số chưa làm tròn), nhưng khoảng tin cậy 95\% (lặp lại 2.000 lần theo bệnh nhân) là từ $-0{,}026$ đến $+0{,}154$, có chứa 0. Vì vậy mức tăng có cùng hướng ở cả hai seed nhưng chưa đủ chắc chắn về mặt thống kê.
 
 \subsection{Cấu hình pipeline cuối cùng}
 \label{sec:final_model}
-Mô hình cuối ghép hai phần: \texttt{disc\_herniation} lấy từ trung bình hai mô hình \textit{Thêm lát hai bên}, sáu bệnh còn lại lấy từ \textit{Chỉ lấy mẫu} (Hình~\ref{fig:arch_pipeline}). Bảng~\ref{tab:hernia_final} so sánh AUC từng bệnh qua ba mô hình (nhãn bệnh nhân, \textit{Chỉ lấy mẫu}, mô hình cuối) trên 216 bệnh nhân và cho kết quả của mô hình cuối khi dùng ngưỡng riêng cho từng bệnh. So với \textit{Chỉ lấy mẫu} dùng một mình (AUC trung bình 0,724, AP 0,763), mô hình cuối đạt AUC 0,734 và AP 0,777; chỉ \texttt{disc\_herniation} thay đổi (AUC 0,568 lên 0,634, AP 0,377 lên 0,478).
+Mô hình cuối ghép hai phần: \texttt{disc\_herniation} lấy từ trung bình hai mô hình \textit{Bilateral slabs}, sáu bệnh còn lại lấy từ \textit{Sampler only} (Hình~\ref{fig:arch_pipeline}). Bảng~\ref{tab:hernia_final} so sánh AUC từng bệnh qua ba mô hình (patient labels, \textit{Sampler only}, mô hình cuối) trên 216 bệnh nhân và cho kết quả của mô hình cuối khi dùng ngưỡng riêng cho từng bệnh. So với \textit{Sampler only} dùng một mình (AUC trung bình 0,724, AP 0,763), mô hình cuối đạt AUC 0,734 và AP 0,777; chỉ \texttt{disc\_herniation} thay đổi (AUC 0,568 lên 0,634, AP 0,377 lên 0,478).
 
 \begin{table}[H]
 \centering
-\caption[Kết quả từng bệnh của mô hình cuối]{Kết quả từng bệnh qua ba mô hình (nhãn bệnh nhân, \textit{Chỉ lấy mẫu}, mô hình cuối) (đánh giá chéo trên 216 bệnh nhân). Hai cột cuối: Precision (P) và Recall (R) của mô hình cuối với ngưỡng riêng cho từng bệnh, chọn trên 4 phần của đánh giá chéo và áp dụng cho phần còn lại. \textit{Chỉ lấy mẫu} ở đây là lần chạy thứ hai, dùng cho mô hình cuối; chênh lệch AP so với Bảng~\ref{tab:imbalance_rank} không quá 0,001, còn Precision và Recall ở ngưỡng riêng lệch 0,01 đến 0,03 so với Phụ lục~\ref{app:thresholds} (5 bệnh phổ biến: ngưỡng cho F1 cao nhất; 2 bệnh hiếm: ngưỡng có Precision cao nhất trong các ngưỡng đạt Recall từ 0,70).}
+\caption[Kết quả từng bệnh của mô hình cuối]{Kết quả từng bệnh qua ba mô hình (patient labels, \textit{Sampler only}, mô hình cuối) (đánh giá chéo trên 216 bệnh nhân). Hai cột cuối: Precision (P) và Recall (R) của mô hình cuối với ngưỡng riêng cho từng bệnh, chọn trên 4 phần của đánh giá chéo và áp dụng cho phần còn lại. \textit{Sampler only} ở đây là lần chạy thứ hai, dùng cho mô hình cuối; chênh lệch AP so với Bảng~\ref{tab:imbalance_rank} không quá 0,001, còn Precision và Recall ở ngưỡng riêng lệch 0,01 đến 0,03 so với Phụ lục~\ref{app:thresholds} (5 bệnh phổ biến: ngưỡng cho F1 cao nhất; 2 bệnh hiếm: ngưỡng có Precision cao nhất trong các ngưỡng đạt Recall từ 0,70).}
 \label{tab:hernia_final}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lcccccc}
 \toprule
 & \multicolumn{3}{c}{AUC} & & \multicolumn{2}{c}{Ngưỡng riêng}\\
 \cmidrule(lr){2-4}\cmidrule(lr){6-7}
-Bệnh & Nhãn bệnh nhân & \textit{Chỉ lấy mẫu} & Mô hình cuối & AP mô hình cuối & P & R \\
+Bệnh & Patient labels & \textit{Sampler only} & Mô hình cuối & AP mô hình cuối & P & R \\
 \midrule
 \texttt{disc\_herniation} & 0,457 & 0,568 & \textbf{0,634} & 0,478 & 0,37 & 0,72 \\
 \texttt{disc\_degeneration} & 0,716 & 0,838 & 0,838 & 0,913 & 0,80 & 0,94 \\
@@ -109,7 +109,7 @@ Bệnh & Nhãn bệnh nhân & \textit{Chỉ lấy mẫu} & Mô hình cuối & AP
 \end{tabular}
 \end{adjustbox}
 \end{table}
-So với mô hình nhãn bệnh nhân, mô hình cuối tăng AUC ở cả 7 bệnh, nhiều nhất ở \texttt{disc\_herniation} (+0,177), \texttt{disc\_degeneration} (+0,122) và \texttt{disc\_narrowing}, \texttt{endplate\_irregularity} (+0,08). Với ngưỡng riêng, mô hình cuối phát hiện được 72\% ca \texttt{disc\_herniation} và \texttt{spondylolisthesis}, với Precision 0,37 và 0,25 (tỉ lệ mắc là 0,30 và 0,18); Precision và Recall theo bệnh nhân là 0,728 và 0,935. Kết quả ở ngưỡng chung 0,70 của bài báo được trình bày ở Mục~\ref{sec:compare}.
+So với patient-label model, mô hình cuối tăng AUC ở cả 7 bệnh, nhiều nhất ở \texttt{disc\_herniation} (+0,177), \texttt{disc\_degeneration} (+0,122) và \texttt{disc\_narrowing}, \texttt{endplate\_irregularity} (+0,08). Với ngưỡng riêng, mô hình cuối phát hiện được 72\% ca \texttt{disc\_herniation} và \texttt{spondylolisthesis}, với Precision 0,37 và 0,25 (tỉ lệ mắc là 0,30 và 0,18); Precision và Recall theo bệnh nhân là 0,728 và 0,935. Kết quả ở ngưỡng chung 0,70 của bài báo được trình bày ở Mục~\ref{sec:compare}.
 
 \subsection{Ví dụ dự đoán đa nhãn}
 \label{sec:multilabel_example}
@@ -154,7 +154,7 @@ Tập test của bài báo & Bài báo, Hybrid (bài báo chọn) & 0,650 & 0,68
 Tập test của bài báo & Bài báo, OSLP (AUC cao nhất) & 0,845 & 0,493 & 0,608 & 0,716 \\
 \midrule
 Đánh giá chéo, 216 bệnh nhân & \textbf{Mô hình cuối} & 0,835 {\small[0,799; 0,868]} & 0,789 {\small[0,753; 0,823]} & \textbf{0,734} {\small[0,699; 0,766]} & 0,774 {\small[0,744; 0,807]} \\
-Đánh giá chéo, 216 bệnh nhân & \textit{Chỉ lấy mẫu} (7 bệnh) & 0,817 & 0,804 & 0,724 & 0,759 \\
+Đánh giá chéo, 216 bệnh nhân & \textit{Sampler only} (7 bệnh) & 0,817 & 0,804 & 0,724 & 0,759 \\
 Đánh giá chéo, 216 bệnh nhân & Luôn đoán ``có'' cho bệnh phổ biến & 0,804 & 0,894 & 0,500 & 0,821 \\
 \bottomrule
 \end{tabular}}

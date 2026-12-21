@@ -386,7 +386,7 @@ Cho một bệnh nhân $i$ với tập chuỗi ảnh MRI sagittal $\mathcal{V}_i
 \section{Bộ dữ liệu SPIDER}\label{sec:spider}
 SPIDER (\textit{Lumbar Spine Segmentation in MR Images})~\cite{vandergraaf2024} do J.~W. van der Graaf và cộng sự công bố trên tạp chí \textit{Scientific Data} (2024), thu thập từ 4 bệnh viện với 218 bệnh nhân có tiền sử đau lưng dưới, gồm 447 chuỗi ảnh MRI sagittal (196 T1, 210 T2, 41 T2 SPACE), kèm mask phân đoạn chuyên gia cho đốt sống, ống sống (nhãn 100) và các đĩa đệm gian đốt sống (nhãn từ 201 trở lên).
 
-Điểm quan trọng là SPIDER chấm bệnh cho \textbf{từng đĩa đệm}, không chỉ cho cả bệnh nhân: tệp \texttt{radiological\_gradings.csv} có 1.520 dòng cho 218 người, mỗi dòng là một đĩa đệm (mỗi người 5 đến 9 đĩa) do bác sĩ chẩn đoán hình ảnh chấm. Nhãn của bệnh nhân là ``có bệnh nếu ít nhất một đĩa có bệnh''. Tính theo đĩa thì bệnh hiếm còn hiếm hơn nhiều: trong 1.520 đĩa của 218 người, chỉ 72 đĩa có \texttt{disc\_herniation} (4,7\%) và 42 đĩa có \texttt{spondylolisthesis} (2,8\%). Một bệnh nhân bị \texttt{disc\_herniation} thường chỉ có một đến hai đĩa tổn thương, các đĩa còn lại bình thường. Mục~\ref{sec:ablation} kiểm tra việc dùng nhãn từng đĩa thay cho nhãn bệnh nhân.
+Điểm quan trọng là SPIDER chấm bệnh cho \textbf{từng đĩa đệm}, không chỉ cho cả bệnh nhân: tệp \texttt{radiological\_gradings.csv} có 1.520 dòng cho 218 người, mỗi dòng là một đĩa đệm (mỗi người 5 đến 9 đĩa) do bác sĩ chẩn đoán hình ảnh chấm. Nhãn của bệnh nhân là ``có bệnh nếu ít nhất một đĩa có bệnh''. Tính theo đĩa thì bệnh hiếm còn hiếm hơn nhiều: trong 1.520 đĩa của 218 người, chỉ 72 đĩa có \texttt{disc\_herniation} (4,7\%) và 42 đĩa có \texttt{spondylolisthesis} (2,8\%). Một bệnh nhân bị \texttt{disc\_herniation} thường chỉ có một đến hai đĩa tổn thương, các đĩa còn lại bình thường. Mục~\ref{sec:ablation} kiểm tra việc dùng disc labels thay cho patient labels.
 
 \section{Các hướng tiếp cận chẩn đoán trên MRI cột sống}
 Các nghiên cứu trước thường tiếp cận theo hai bước: tìm vị trí từng đĩa đệm, rồi phân loại bệnh trên vùng ảnh quanh mỗi đĩa. SpineNet~\cite{jamaludin2017} dùng mạng CNN trên vùng ảnh quanh từng đĩa (lấy nhiều lát cắt dọc) để chấm một bộ nhãn rất gần SPIDER: Pfirrmann, hẹp đĩa, tổn thương tấm tận cùng, biến đổi tủy xương kiểu Modic và trượt đốt sống. DeepSPINE~\cite{lu2018} phân đoạn đốt sống, xác định từng tầng đĩa rồi chấm mức hẹp ống sống và hẹp lỗ liên hợp trên từng tầng. Cuộc thi RSNA 2024 Lumbar Spine~\cite{rsna2024} cũng chấm theo từng tầng đĩa, nhưng chỉ cho ba nhóm bệnh hẹp (ống sống, lỗ liên hợp, ngách bên), không có thoát vị hay trượt đốt sống. Về cách đưa ảnh vào mạng, có ba lựa chọn: dùng một lát 2D, ghép vài lát liền kề thành ảnh nhiều kênh (2,5D) để dùng lại mạng huấn luyện trước trên ảnh 2D, hoặc dùng mạng 3D; mạng 3D cần nhiều dữ liệu hơn, trong khi SPIDER chỉ có 218 bệnh nhân. Đề tài theo hướng hai bước như các công trình trên (dùng mask có sẵn để tìm đĩa) và dùng đầu vào 2,5D. Khác với hướng này, bài báo gốc~\cite{ly2026} đưa nguyên ảnh MRI qua MedCLIP và tập trung vào xử lý mất cân bằng.
@@ -466,13 +466,13 @@ Bài báo còn bốn hạn chế:
  \item \textbf{Cắt riêng vùng cột sống bằng mask:} Dùng mask của SPIDER để cắt vùng cột sống (nới rộng 22\%), bỏ phần mô mềm xung quanh, nên vùng cột sống chiếm nhiều điểm ảnh hơn khoảng 3 lần.
  
  \textbf{Kỳ vọng:} AUC và Precision tăng.
- \item \textbf{Dùng nhãn của từng đĩa đệm:} Nếu gán nhãn bệnh nhân cho mọi đĩa của bệnh nhân đó, thì với \texttt{disc\_herniation} khoảng 84\% số đĩa bị gán ``có thoát vị'' thực ra không bị thoát vị. Thay vào đó, cắt riêng từng đĩa đệm và gán đúng nhãn của đĩa đó, lấy từ bảng chấm điểm của SPIDER (Mục~\ref{sec:spider}). 
+ \item \textbf{Dùng nhãn của từng đĩa đệm:} Nếu gán patient labels cho mọi đĩa của bệnh nhân đó, thì với \texttt{disc\_herniation} khoảng 84\% số đĩa bị gán ``có thoát vị'' thực ra không bị thoát vị. Thay vào đó, cắt riêng từng đĩa đệm và gán đúng nhãn của đĩa đó, lấy từ bảng chấm điểm của SPIDER (Mục~\ref{sec:spider}). 
  
  \textbf{Kỳ vọng:} AUC của hai bệnh hiếm tăng.
- \item \textbf{Lấy mẫu cân bằng khi dùng nhãn từng đĩa:} Vì chỉ 2,8\% đến 4,7\% số đĩa có bệnh hiếm, mô hình dùng nhãn từng đĩa cho xác suất thấp, ít khi vượt 0,70. Cho các đĩa mang bệnh hiếm xuất hiện thường xuyên hơn khi huấn luyện (lấy mẫu có trọng số). 
+ \item \textbf{Lấy mẫu cân bằng khi dùng disc labels:} Vì chỉ 2,8\% đến 4,7\% số đĩa có bệnh hiếm, mô hình dùng disc labels cho xác suất thấp, ít khi vượt 0,70. Cho các đĩa mang bệnh hiếm xuất hiện thường xuyên hơn khi huấn luyện (lấy mẫu có trọng số). 
  
  \textbf{Kỳ vọng:} mô hình báo được bệnh hiếm ở ngưỡng 0,70 mà không phải dò ngưỡng trên tập test.
- \item \textbf{Kết hợp mô hình nhãn bệnh nhân và mô hình nhãn từng đĩa:} Một số bệnh chỉ ở một đĩa, một số cần nhìn cả cột sống, nên lấy trung bình hai loại mô hình có thể tốt hơn từng mô hình. 
+ \item \textbf{Kết hợp patient-label model và disc-label model:} Một số bệnh chỉ ở một đĩa, một số cần nhìn cả cột sống, nên lấy trung bình hai loại mô hình có thể tốt hơn từng mô hình. 
  
  \textbf{Kỳ vọng:} AUC cao hơn từng mô hình riêng lẻ. Mô hình kết hợp này không được dùng trong mô hình cuối.
 \end{enumerate}
@@ -483,17 +483,17 @@ Hình~\ref{fig:arch_pipeline} là sơ đồ pipeline tốt nhất đã được 
 \begin{figure}[H]
  \centering
  \includegraphics[width=\textwidth]{figures/architecture.png}
- \caption[Final Pipeline]{Final Pipeline. Nhánh A (một mạng) cho 6 bệnh, gộp lên bệnh nhân bằng giá trị lớn nhất; nhánh B (hai mạng cùng cấu hình, khác seed) cho \texttt{disc\_herniation}, lấy trung bình xác suất của hai mạng (ensemble) rồi trung bình qua các ảnh đĩa. Khung dưới: cấu trúc bên trong mỗi mạng. Mỗi ảnh là tensor $224\times224\times3$ từ 3 lát dọc liền kề.}
+ \caption[Final Pipeline]{Final Pipeline. Branch A (một mạng) cho 6 bệnh, gộp lên bệnh nhân bằng giá trị lớn nhất; nhánh B (hai mạng cùng cấu hình, khác seed) cho \texttt{disc\_herniation}, lấy trung bình xác suất của hai mạng (ensemble) rồi trung bình qua các ảnh đĩa. Khung dưới: cấu trúc bên trong mỗi mạng. Mỗi ảnh là tensor $224\times224\times3$ từ 3 lát dọc liền kề.}
  \label{fig:arch_pipeline}
 \end{figure}
 
 Pipeline cuối gồm ba mạng cùng kiến trúc --- bộ mã hóa ảnh ViT-B/16, nhánh văn bản PubMedBERT của BiomedCLIP và đầu phân loại MLP --- đều được huấn luyện đa nhãn trên đủ 7 bệnh lý. Khi suy luận, xác suất 7 bệnh của bệnh nhân được ghép từ hai nhánh (Hình~3.1):
 \begin{itemize}
- \item \textbf{Nhánh A (6 bệnh lý trừ \texttt{disc\_herniation}):} Một mạng nhận 3 lát cắt dọc liền kề ở giữa mỗi đĩa đệm (cấu hình \textit{Chỉ lấy mẫu}, Mục~4.7), gộp về mức bệnh nhân bằng giá trị lớn nhất qua mọi ảnh đĩa và giữ 6 đầu ra tương ứng.
- \item \textbf{Nhánh B (\texttt{disc\_herniation}):} Hai mạng khác seed cùng nhận ba nhóm ảnh cho mỗi đĩa (3 lát giữa, 3 lát lệch trái và 3 lát lệch phải; cấu hình \textit{Thêm lát hai bên}, Mục~4.8) để bao phủ tổn thương lệch bên. Xác suất cuối của \texttt{disc\_herniation} là trung bình qua hai mạng và qua mọi ảnh đĩa của bệnh nhân.
+ \item \textbf{Branch A (6 bệnh lý trừ \texttt{disc\_herniation}):} Một mạng nhận 3 lát cắt dọc liền kề ở giữa mỗi đĩa đệm (cấu hình \textit{Sampler only}, Mục~4.7), gộp về mức bệnh nhân bằng giá trị lớn nhất qua mọi ảnh đĩa và giữ 6 đầu ra tương ứng.
+ \item \textbf{Branch B (\texttt{disc\_herniation}):} Hai mạng khác seed cùng nhận ba nhóm ảnh cho mỗi đĩa (3 lát giữa, 3 lát lệch trái và 3 lát lệch phải; cấu hình \textit{Bilateral slabs}, Mục~4.8) để bao phủ tổn thương lệch bên. Xác suất cuối của \texttt{disc\_herniation} là trung bình qua hai mạng và qua mọi ảnh đĩa của bệnh nhân.
 \end{itemize}
 
-\noindent\textbf{Đầu vào cụ thể của từng nhánh.} Mỗi mạng chỉ nhận ảnh, không nhận mask hay số đo giải phẫu. Với mỗi đĩa, ảnh đầu vào là một tensor $224\times224\times3$: ba kênh là ba lát cắt dọc liền kề quanh lát giữa của đĩa (lát có diện tích mask đĩa lớn nhất, và hai lát $\pm1$). Mỗi lát là ảnh xám đã cắt theo phân vị $[1,99]$ của cả chuỗi và đưa về $[0,1]$; không dùng mean/std của CLIP. Khung cắt quanh tâm đĩa cao $3{,}2$ lần và rộng $2{,}4$ lần kích thước đĩa (tối thiểu $128\times120$ điểm ảnh), sau đó co giãn song tuyến tính về $224\times224$. Nhánh B tạo ba tensor như vậy cho mỗi đĩa, ứng với lát giữa và hai lát dịch sang trái/phải một khoảng bằng $1/4$ bề rộng đĩa; cả ba đi qua cùng một mạng rồi lấy trung bình.
+\noindent\textbf{Đầu vào cụ thể của từng nhánh.} Mỗi mạng chỉ nhận ảnh, không nhận mask hay số đo giải phẫu. Với mỗi đĩa, ảnh đầu vào là một tensor $224\times224\times3$: ba kênh là ba lát cắt dọc liền kề quanh lát giữa của đĩa (lát có diện tích mask đĩa lớn nhất, và hai lát $\pm1$). Mỗi lát là ảnh xám đã cắt theo phân vị $[1,99]$ của cả chuỗi và đưa về $[0,1]$; không dùng mean/std của CLIP. Khung cắt quanh tâm đĩa cao $3{,}2$ lần và rộng $2{,}4$ lần kích thước đĩa (tối thiểu $128\times120$ điểm ảnh), sau đó co giãn song tuyến tính về $224\times224$. Branch B tạo ba tensor như vậy cho mỗi đĩa, ứng với lát giữa và hai lát dịch sang trái/phải một khoảng bằng $1/4$ bề rộng đĩa; cả ba đi qua cùng một mạng rồi lấy trung bình.
 
 \begin{table}[H]
  \centering
@@ -504,8 +504,8 @@ Pipeline cuối gồm ba mạng cùng kiến trúc --- bộ mã hóa ảnh ViT-B
  \toprule
  \textbf{Nhánh} & \textbf{Ảnh đưa vào cho mỗi đĩa} & \textbf{Tensor} & \textbf{Số lần chạy} \\
  \midrule
- A -- C1 & 3 lát dọc liền kề quanh lát giữa (\textit{Chỉ lấy mẫu}) & $224\times224\times3$ & 1 \\
- B -- B1 (mỗi seed) & 3 nhóm $\times$ 3 lát (giữa, trái, phải), $d=1/4$ bề rộng đĩa (\textit{Thêm lát hai bên}) & $3\times224\times224\times3$ & 3 \\
+ A -- C1 & 3 lát dọc liền kề quanh lát giữa (\textit{Sampler only}) & $224\times224\times3$ & 1 \\
+ B -- B1 (mỗi seed) & 3 nhóm $\times$ 3 lát (giữa, trái, phải), $d=1/4$ bề rộng đĩa (\textit{Bilateral slabs}) & $3\times224\times224\times3$ & 3 \\
  Mô hình cuối & A + 2 mạng B1 & -- & 7 \\
  \bottomrule
  \end{tabular}
@@ -539,7 +539,7 @@ Pipeline cuối gồm ba mạng cùng kiến trúc --- bộ mã hóa ảnh ViT-B
  \begin{equation}
  P(\text{Bệnh } c \mid \text{Bệnh nhân } i) = \max_{l \in \mathcal{L}_i} P(\text{Bệnh } c \mid \text{Ảnh đĩa } l).
  \end{equation}
- Trong mô hình cuối (Mục~\ref{sec:imbalance}), cả \textit{Chỉ lấy mẫu} và \textit{Thêm lát hai bên} đặt $\beta = 0$ ($w_c = 1$, chỉ giữ lấy mẫu cân bằng); riêng \texttt{disc\_herniation} thay phép gộp lớn nhất bằng trung bình qua các ảnh đĩa.
+ Trong mô hình cuối (Mục~\ref{sec:imbalance}), cả \textit{Sampler only} và \textit{Bilateral slabs} đặt $\beta = 0$ ($w_c = 1$, chỉ giữ lấy mẫu cân bằng); riêng \texttt{disc\_herniation} thay phép gộp lớn nhất bằng trung bình qua các ảnh đĩa.
 \end{enumerate}
 \section{Danh sách thí nghiệm}\label{sec:exp_list}
 Đề tài chạy 16 thí nghiệm, đánh số 1 đến 14 vì thí nghiệm 8 gồm ba phần 8a, 8b, 8c (Bảng~\ref{tab:exp_inventory}), dùng hai cách đánh giá:
@@ -562,13 +562,13 @@ Thí nghiệm 1 đến 12 là giai đoạn phát triển: thử từng thay đ�
  1 & v1: bản cài đặt đầu tiên & Làm lại bài toán, tìm lỗi & holdout 43 & 0,503 (có 3 lỗi) \\
  2 & v2: sửa lỗi đóng băng và chọn checkpoint & \textbf{H1} & holdout 43 & 0,589 \\
  3 & v3: sửa trục cắt lát, 3 lát liền kề & \textbf{H2} & holdout 43, 3 seed & 0,705 \\
- 4 & v4: cắt vùng cột sống bằng mask, nhãn bệnh nhân & \textbf{H3} & holdout 43, 3 seed & 0,780 \\
- 5 & v5: nhãn từng đĩa đệm & \textbf{H4} & holdout 43, 3 seed & 0,813 \\
- 6 & v6: nhãn từng đĩa + lấy mẫu cân bằng & \textbf{H5} & holdout 43, 3 seed & 0,782 \\
+ 4 & v4: cắt vùng cột sống bằng mask, patient labels & \textbf{H3} & holdout 43, 3 seed & 0,780 \\
+ 5 & v5: disc labels đệm & \textbf{H4} & holdout 43, 3 seed & 0,813 \\
+ 6 & v6: disc labels + sampler & \textbf{H5} & holdout 43, 3 seed & 0,782 \\
  \midrule
- 7 & Nhãn bệnh nhân trên toàn bộ dữ liệu & \textbf{H6} & Đánh giá chéo 216 & 0,650; lần chạy thứ hai với cấu hình điều chỉnh đạt 0,628, trung bình xác suất hai lần đạt 0,662 \\
- 8a & Nhãn từng đĩa + lấy mẫu cân bằng (v6) trên toàn bộ dữ liệu & \textbf{H4}, \textbf{H5} & Đánh giá chéo 216 & 0,702 \\
- 8b & Kết hợp nhãn bệnh nhân và nhãn từng đĩa & \textbf{H6} & Đánh giá chéo 216 & 0,724 \\
+ 7 & Patient labels trên toàn bộ dữ liệu & \textbf{H6} & Đánh giá chéo 216 & 0,650; lần chạy thứ hai với cấu hình điều chỉnh đạt 0,628, trung bình xác suất hai lần đạt 0,662 \\
+ 8a & Disc labels + sampler (v6) trên toàn bộ dữ liệu & \textbf{H4}, \textbf{H5} & Đánh giá chéo 216 & 0,702 \\
+ 8b & Kết hợp patient labels và disc labels & \textbf{H6} & Đánh giá chéo 216 & 0,724 \\
  8c & Như 8a nhưng bỏ trọng số bệnh hiếm trong loss & Kiểm tra có cần cả lấy mẫu lẫn trọng số & Đánh giá chéo 216 & 0,681 (so với 0,702) \\
  \midrule
  9 & Chọn mô hình riêng cho từng bệnh trên 22 bệnh nhân validation & Kiểm tra cách chọn mô hình theo từng bệnh & holdout 43 & Không dùng được: 22 bệnh nhân quá ít \\
@@ -577,8 +577,8 @@ Thí nghiệm 1 đến 12 là giai đoạn phát triển: thử từng thay đ�
  11 & Tắt nhánh văn bản & Đo đóng góp của nhánh văn bản & holdout 43, 3 seed & 0,778 (gốc 0,782) \\
  12 & Làm lệch mask $\pm 10\%$, $\pm 15\%$ & Đo độ ổn định khi mask lệch & holdout 43, 3 seed & 0,785 đến 0,791 (gốc 0,782) \\
  \midrule
- 13 & 6 cách xử lý mất cân bằng & Chọn cách xử lý mất cân bằng (đánh giá trên 7 bệnh, dùng cho 6 bệnh) & Đánh giá chéo 216 & Chọn \textit{Chỉ lấy mẫu}: 0,724 \\
- 14 & Cải thiện riêng cho \texttt{disc\_herniation} & Chọn mô hình cho \texttt{disc\_herniation} & Đánh giá chéo 216 & Chọn \textit{Thêm lát hai bên}; mô hình cuối 0,734 (riêng \texttt{disc\_herniation} 0,634) \\
+ 13 & 6 cách xử lý mất cân bằng & Chọn cách xử lý mất cân bằng (đánh giá trên 7 bệnh, dùng cho 6 bệnh) & Đánh giá chéo 216 & Chọn \textit{Sampler only}: 0,724 \\
+ 14 & Cải thiện riêng cho \texttt{disc\_herniation} & Chọn mô hình cho \texttt{disc\_herniation} & Đánh giá chéo 216 & Chọn \textit{Bilateral slabs}; mô hình cuối 0,734 (riêng \texttt{disc\_herniation} 0,634) \\
  \bottomrule
  \end{tabular}
  \end{adjustbox}
@@ -601,10 +601,10 @@ Thí nghiệm 1 đến 12 là giai đoạn phát triển: thử từng thay đ�
  Tối ưu & AdamW~\cite{loshchilov2019}, tốc độ học $2\times 10^{-5}$ cho ViT và $2\times 10^{-4}$ cho đầu MLP, weight decay 0,02, giảm dần theo cosine \\
  Số epoch & 10, batch 32 (cộng dồn gradient 2 bước). Giai đoạn phát triển dừng sớm theo AUPRC trên validation; mô hình cuối chạy đủ 10 epoch \\
  Tiền xử lý ảnh & Cắt cường độ về khoảng phân vị 1 đến 99 của từng chuỗi rồi đưa về $[0, 1]$; đổi kích thước ảnh về $224 \times 224$ bằng nội suy song tuyến (bilinear), không giữ tỉ lệ khung và không đưa về cùng khoảng cách điểm ảnh \\
- Tăng cường dữ liệu & Nhân cường độ với một hệ số ngẫu nhiên trong khoảng $\pm 12{,}5\%$ (cùng hệ số cho cả 3 kênh); thêm nhiễu Gauss $\sigma = 0{,}02$ với xác suất 0,3; không dùng biến đổi hình học (xoay, lật, dịch), trừ lần chạy thứ hai của mô hình nhãn bệnh nhân (Mục~\ref{sec:stability}) \\
+ Tăng cường dữ liệu & Nhân cường độ với một hệ số ngẫu nhiên trong khoảng $\pm 12{,}5\%$ (cùng hệ số cho cả 3 kênh); thêm nhiễu Gauss $\sigma = 0{,}02$ với xác suất 0,3; không dùng biến đổi hình học (xoay, lật, dịch), trừ lần chạy thứ hai của patient-label model (Mục~\ref{sec:stability}) \\
  Chi tiết huấn luyện & Huấn luyện với độ chính xác hỗn hợp (AMP), giới hạn chuẩn gradient (gradient clipping) ở 1,0. Cách chia validation: xem Mục~\ref{sec:exp_list} \\
  Dataset & Dữ liệu SPIDER: Zenodo, record 10159290; trọng số BiomedCLIP: \url{microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224} trên Hugging Face \\
- Ensemble method & Lấy giá trị lớn nhất qua các đĩa (\texttt{disc\_herniation} ở mô hình cuối: trung bình); mô hình nhãn bệnh nhân: trung bình 3 lát có điểm cao nhất \\
+ Ensemble method & Lấy giá trị lớn nhất qua các đĩa (\texttt{disc\_herniation} ở mô hình cuối: trung bình); patient-label model: trung bình 3 lát có điểm cao nhất \\
  \bottomrule
  \end{tabular}
 \end{table}
@@ -616,7 +616,7 @@ Thí nghiệm 1 đến 12 là giai đoạn phát triển: thử từng thay đ�
  
 
 \section{Môi trường và dữ liệu}
-Mọi thí nghiệm chạy trên Kaggle với một GPU NVIDIA Tesla T4. Dữ liệu SPIDER tải từ Zenodo (ảnh 3,7 GB, mask 58 MB). Đề tài loại hai bệnh nhân chỉ có ảnh T2 SPACE; 216 bệnh nhân còn lại cho 2.829 ảnh đĩa đệm, chỉ cắt từ chuỗi T1 và T2. Tiền xử lý toàn bộ dữ liệu mất khoảng 3 phút; một lần huấn luyện trên holdout (một seed) mất 45 đến 120 giây; một lượt đánh giá chéo 5-fold mất khoảng 10 đến 15 phút, riêng \textit{Thêm lát hai bên} khoảng 30 phút vì có gấp 3 số ảnh.
+Mọi thí nghiệm chạy trên Kaggle với một GPU NVIDIA Tesla T4. Dữ liệu SPIDER tải từ Zenodo (ảnh 3,7 GB, mask 58 MB). Đề tài loại hai bệnh nhân chỉ có ảnh T2 SPACE; 216 bệnh nhân còn lại cho 2.829 ảnh đĩa đệm, chỉ cắt từ chuỗi T1 và T2. Tiền xử lý toàn bộ dữ liệu mất khoảng 3 phút; một lần huấn luyện trên holdout (một seed) mất 45 đến 120 giây; một lượt đánh giá chéo 5-fold mất khoảng 10 đến 15 phút, riêng \textit{Bilateral slabs} khoảng 30 phút vì có gấp 3 số ảnh.
 
 \begin{table}[H]
  \centering
@@ -630,7 +630,7 @@ Mọi thí nghiệm chạy trên Kaggle với một GPU NVIDIA Tesla T4. Dữ li
  \textbf{Hạng mục} & \textbf{Số lượng / Chi tiết} \\
  \midrule
  Số bệnh nhân & 218, dùng 216 (loại 2 bệnh nhân không có chuỗi T1/T2 hợp lệ); trong 216 bệnh nhân, 3 người không mắc bệnh nào \\
- Số chuỗi ảnh MRI & 447 (196 T1, 210 T2, 41 T2 SPACE); đề tài dùng 406 chuỗi T1 và T2, trong đó 401 chuỗi ghép được nhãn từng đĩa \\
+ Số chuỗi ảnh MRI & 447 (196 T1, 210 T2, 41 T2 SPACE); đề tài dùng 406 chuỗi T1 và T2, trong đó 401 chuỗi ghép được disc labels \\
  Số đĩa đệm có nhãn & 1.520 dòng chấm điểm của cả 218 người (\texttt{disc\_herniation}: 4,7\%; \texttt{spondylolisthesis}: 2,8\%) \\
  Số ảnh đĩa đệm cắt ra & 2.829 (một đĩa thường có cả ảnh T1 và T2), kể cả ảnh từ 5 chuỗi không ghép được nhãn, chỉ dùng khi dự đoán; 1.979 ảnh trong tập huấn luyện của holdout \\
  & 151 huấn luyện / 22 validation / 43 test \\
@@ -674,8 +674,8 @@ Bảng~\ref{tab:ablation} là kết quả sau mỗi thay đổi, trên cùng t�
  v1 & Bản cài đặt đầu tiên (cắt sai trục, đóng băng không có hiệu lực, chọn checkpoint sai) & $0{,}503$ & $0{,}680$ & Như đoán ngẫu nhiên \\
  v2 & Sửa đóng băng, chọn checkpoint theo AUPRC bệnh nhân (\textbf{H1}) & $0{,}589$ & $0{,}703$ & Cải thiện \\
  v3 & Sửa trục cắt lát, dùng 3 lát liền kề (\textbf{H2}) & $0{,}705$ & $0{,}734$ & Precision 0,613$^{*}$ \\
- v4 & Cắt vùng cột sống bằng mask, nhãn bệnh nhân (\textbf{H3}) & $0{,}780$ & $0{,}771$ & Precision 0,752$^{*}$ \\
- v5 & Cắt từng đĩa, dùng nhãn từng đĩa (\textbf{H4}) & $\mathbf{0{,}813}$ & $\mathbf{0{,}826}$ & Bệnh hiếm tốt hơn \\
+ v4 & Cắt vùng cột sống bằng mask, patient labels (\textbf{H3}) & $0{,}780$ & $0{,}771$ & Precision 0,752$^{*}$ \\
+ v5 & Cắt từng đĩa, dùng disc labels (\textbf{H4}) & $\mathbf{0{,}813}$ & $\mathbf{0{,}826}$ & Bệnh hiếm tốt hơn \\
  v6 & Thêm lấy mẫu cân bằng (\textbf{H5}) & $0{,}782$ & $0{,}825$ & Báo được bệnh hiếm ở ngưỡng 0,70 \\
  \bottomrule
  \end{tabular}
@@ -684,7 +684,7 @@ Bảng~\ref{tab:ablation} là kết quả sau mỗi thay đổi, trên cùng t�
  \vspace{2pt}{\footnotesize $^{*}$ Precision ở ngưỡng 0,70, tính trung bình theo bệnh.}
 \end{table}
 
-Thay đổi lớn nhất là ở v3: sửa lỗi cắt lát sai trục. SimpleITK trả về mảng ảnh theo thứ tự $[z, y, x]$; sau khi đưa về hệ trục LPS, lát cắt dọc (sagittal) nằm theo trục cuối $x$. Bản cài đặt đầu tiên cắt theo trục đầu $z$, nên mô hình chỉ thấy những dải mô hẹp thay vì hình cột sống (Hình~\ref{fig:axis_bug}). Sửa trục và dùng 3 lát liền kề đưa AUC từ 0,589 lên 0,705; hai thay đổi làm cùng lúc nên không tách được phần của từng thay đổi. Cắt riêng vùng cột sống bằng mask (v4) đưa AUC lên 0,780. Dùng nhãn từng đĩa (v5) đưa AUC lên 0,813. Thêm lấy mẫu cân bằng (v6) làm AUC trung bình 3 lần giảm còn 0,782, nhưng làm xác suất dự đoán cao hơn, nên mô hình báo được bệnh nhiều hơn ở ngưỡng 0,70: với trung bình xác suất của 3 lần huấn luyện, Recall theo bệnh ở ngưỡng 0,70 tăng từ 0,320 (v5) lên 0,741 (v6).
+Thay đổi lớn nhất là ở v3: sửa lỗi cắt lát sai trục. SimpleITK trả về mảng ảnh theo thứ tự $[z, y, x]$; sau khi đưa về hệ trục LPS, lát cắt dọc (sagittal) nằm theo trục cuối $x$. Bản cài đặt đầu tiên cắt theo trục đầu $z$, nên mô hình chỉ thấy những dải mô hẹp thay vì hình cột sống (Hình~\ref{fig:axis_bug}). Sửa trục và dùng 3 lát liền kề đưa AUC từ 0,589 lên 0,705; hai thay đổi làm cùng lúc nên không tách được phần của từng thay đổi. Cắt riêng vùng cột sống bằng mask (v4) đưa AUC lên 0,780. Dùng disc labels (v5) đưa AUC lên 0,813. Thêm lấy mẫu cân bằng (v6) làm AUC trung bình 3 lần giảm còn 0,782, nhưng làm xác suất dự đoán cao hơn, nên mô hình báo được bệnh nhiều hơn ở ngưỡng 0,70: với trung bình xác suất của 3 lần huấn luyện, Recall theo bệnh ở ngưỡng 0,70 tăng từ 0,320 (v5) lên 0,741 (v6).
 
 \begin{figure}[H]
  \centering
@@ -694,28 +694,28 @@ Thay đổi lớn nhất là ở v3: sửa lỗi cắt lát sai trục. SimpleIT
 \end{figure}
 
 \section{Kết quả chi tiết theo từng loại bệnh}
-Mục này cùng Mục~\ref{sec:stability} và Mục~\ref{sec:components} xem xét các mô hình ở giai đoạn phát triển; kết quả từng bệnh của mô hình cuối ở Bảng~\ref{tab:hernia_final}. Bảng~\ref{tab:per_class_auprc}, Bảng~\ref{tab:per_class_auc} và Hình~\ref{fig:per_class} so sánh 4 mô hình trên holdout 43 bệnh nhân: nhãn bệnh nhân (v4), nhãn từng đĩa (v5), nhãn từng đĩa + lấy mẫu cân bằng (v6), và trung bình xác suất của ba mô hình này. Mỗi mô hình ở đây là trung bình xác suất của 3 lần huấn luyện (cột ``Trung bình 3 mô hình'' thực chất gộp 9 mạng), vì vậy số liệu khác Bảng~\ref{tab:ablation} (trung bình AUC của 3 lần). Với chỉ 43 bệnh nhân, kết quả từng bệnh dao động nhiều và chỉ cho thấy xu hướng.
+Mục này cùng Mục~\ref{sec:stability} và Mục~\ref{sec:components} xem xét các mô hình ở giai đoạn phát triển; kết quả từng bệnh của mô hình cuối ở Bảng~\ref{tab:hernia_final}. Bảng~\ref{tab:per_class_auprc}, Bảng~\ref{tab:per_class_auc} và Hình~\ref{fig:per_class} so sánh 4 mô hình trên holdout 43 bệnh nhân: patient labels (v4), disc labels (v5), disc labels + sampler (v6), và trung bình xác suất của ba mô hình này. Mỗi mô hình ở đây là trung bình xác suất của 3 lần huấn luyện (cột ``Mean of 3 models'' thực chất gộp 9 mạng), vì vậy số liệu khác Bảng~\ref{tab:ablation} (trung bình AUC của 3 lần). Với chỉ 43 bệnh nhân, kết quả từng bệnh dao động nhiều và chỉ cho thấy xu hướng.
 
 \begin{table}[H]
  \centering
- \caption[AUPRC từng bệnh, holdout 43 bệnh nhân ]{AUPRC từng bệnh, holdout 43 bệnh nhân . Cột ``Tốt nhất'' ghi mô hình cao nhất và, với hai bệnh hiếm, mức tăng so với nhãn bệnh nhân. Dòng trung bình tính từ số chưa làm tròn.}
+ \caption[AUPRC từng bệnh, holdout 43 bệnh nhân ]{AUPRC từng bệnh, holdout 43 bệnh nhân . Cột ``Tốt nhất'' ghi mô hình cao nhất và, với hai bệnh hiếm, mức tăng so với patient labels. Dòng trung bình tính từ số chưa làm tròn.}
  \label{tab:per_class_auprc}
  \renewcommand{\arraystretch}{1.2}
  \setlength{\tabcolsep}{3pt}
  \begin{adjustbox}{max width=\textwidth}
  \begin{tabular}{@{}l c c c c l@{}}
  \toprule
- \textbf{Bệnh} & \textbf{Nhãn bệnh nhân} & \textbf{Nhãn từng đĩa} & \textbf{Nhãn từng đĩa + lấy mẫu cân bằng} & \textbf{Trung bình 3 mô hình} & \textbf{Tốt nhất} \\
+ \textbf{Bệnh} & \textbf{Patient labels} & \textbf{Disc labels} & \textbf{Disc labels + sampler} & \textbf{Mean of 3 models} & \textbf{Tốt nhất} \\
  \midrule
- \texttt{disc\_herniation} & $0{,}342$ & $\mathbf{0{,}513}$ & $0{,}373$ & $0{,}437$ & Nhãn từng đĩa ($+0{,}171$) \\
- \texttt{disc\_degeneration} & $0{,}886$ & $0{,}966$ & $0{,}959$ & $\mathbf{0{,}969}$ & Trung bình 3 mô hình \\
- \texttt{disc\_narrowing} & $\mathbf{0{,}994}$ & $0{,}978$ & $0{,}984$ & $0{,}985$ & Nhãn bệnh nhân \\
- \texttt{spondylolisthesis} & $0{,}244$ & $0{,}584$ & $\mathbf{0{,}702}$ & $0{,}693$ & Nhãn từng đĩa + lấy mẫu cân bằng ($+0{,}458$) \\
- \texttt{modic\_changes} & $\mathbf{0{,}970}$ & $0{,}965$ & $0{,}939$ & $0{,}961$ & Nhãn bệnh nhân \\
- \texttt{disc\_bulging} & $0{,}994$ & $0{,}993$ & $0{,}986$ & $\mathbf{0{,}995}$ & Trung bình 3 mô hình \\
- \texttt{endplate\_irregularity} & $0{,}926$ & $0{,}990$ & $0{,}974$ & $\mathbf{0{,}993}$ & Trung bình 3 mô hình \\
+ \texttt{disc\_herniation} & $0{,}342$ & $\mathbf{0{,}513}$ & $0{,}373$ & $0{,}437$ & Disc labels ($+0{,}171$) \\
+ \texttt{disc\_degeneration} & $0{,}886$ & $0{,}966$ & $0{,}959$ & $\mathbf{0{,}969}$ & Mean of 3 models \\
+ \texttt{disc\_narrowing} & $\mathbf{0{,}994}$ & $0{,}978$ & $0{,}984$ & $0{,}985$ & Patient labels \\
+ \texttt{spondylolisthesis} & $0{,}244$ & $0{,}584$ & $\mathbf{0{,}702}$ & $0{,}693$ & Disc labels + sampler ($+0{,}458$) \\
+ \texttt{modic\_changes} & $\mathbf{0{,}970}$ & $0{,}965$ & $0{,}939$ & $0{,}961$ & Patient labels \\
+ \texttt{disc\_bulging} & $0{,}994$ & $0{,}993$ & $0{,}986$ & $\mathbf{0{,}995}$ & Mean of 3 models \\
+ \texttt{endplate\_irregularity} & $0{,}926$ & $0{,}990$ & $0{,}974$ & $\mathbf{0{,}993}$ & Mean of 3 models \\
  \midrule
- \textbf{Trung bình 7 bệnh} & $0{,}765$ & $0{,}855$ & $0{,}845$ & $\mathbf{0{,}862}$ & \textbf{Trung bình 3 mô hình} \\
+ \textbf{Trung bình 7 bệnh} & $0{,}765$ & $0{,}855$ & $0{,}845$ & $\mathbf{0{,}862}$ & \textbf{Mean of 3 models} \\
  \bottomrule
  \end{tabular}
  \end{adjustbox}
@@ -729,7 +729,7 @@ Mục này cùng Mục~\ref{sec:stability} và Mục~\ref{sec:components} xem x�
  \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}l >{\centering\arraybackslash}p{2.3cm} >{\centering\arraybackslash}p{2.0cm} >{\centering\arraybackslash}p{2.8cm} >{\centering\arraybackslash}p{2.3cm}@{}}
  \toprule
- \textbf{Bệnh} & \textbf{Nhãn bệnh nhân} & \textbf{Nhãn từng đĩa} & \textbf{Nhãn từng đĩa + lấy mẫu cân bằng} & \textbf{Trung bình 3 mô hình} \\
+ \textbf{Bệnh} & \textbf{Patient labels} & \textbf{Disc labels} & \textbf{Disc labels + sampler} & \textbf{Mean of 3 models} \\
  \midrule
  \texttt{disc\_herniation} & $0{,}462$ & $0{,}624$ & $0{,}605$ & $\mathbf{0{,}628}$ \\
  \texttt{disc\_degeneration} & $0{,}772$ & $0{,}923$ & $0{,}908$ & $\mathbf{0{,}936}$ \\
@@ -754,8 +754,8 @@ Mục này cùng Mục~\ref{sec:stability} và Mục~\ref{sec:components} xem x�
 
  
 \begin{itemize}[leftmargin=1.5em, itemsep=3pt]
- \item \textbf{Thí nghiệm đánh nhãn từng đĩa và lấy mẫu cân bằng cải thiện mạnh metrics của hai bệnh hiếm:} So với mô hình nhãn bệnh nhân (\texttt{disc\_herniation} đạt AUC 0,462; \texttt{spondylolisthesis} đạt AUPRC 0,244), giám sát theo từng đĩa nâng AUC của \texttt{disc\_herniation} lên 0,624, còn kết hợp lấy mẫu cân bằng đưa \texttt{spondylolisthesis} lên AUC 0,836 và AUPRC 0,702. Đổi lại, lấy mẫu cân bằng làm giảm AUC của ba bệnh phổ biến (Bảng~\ref{tab:per_class_auc}: \texttt{disc\_bulging} giảm 0,110; \texttt{endplate\_irregularity} giảm 0,083; \texttt{modic\_changes} giảm 0,051) do các đĩa chỉ mang bệnh phổ biến hoặc đĩa lành xuất hiện ít hơn khi huấn luyện (Phụ lục~\ref{app:loss}); với cỡ mẫu 43 bệnh nhân, mức giảm này mới mang tính xu hướng.
- \item \textbf{Chênh lệch ở bệnh phổ biến không đáng kể và không đủ cơ sở để chọn mô hình theo lớp:} Trên \texttt{disc\_narrowing} và \texttt{modic\_changes}, mô hình nhãn bệnh nhân chỉ nhỉnh hơn rất nhẹ (AUPRC lần lượt 0,994 so với 0,985 và 0,970 so với 0,965). Do tập kiểm tra cố định chỉ có khoảng 5 ca âm ở \texttt{disc\_narrowing}, sai khác này tương đương thay đổi thứ hạng của 1--2 bệnh nhân. Thực nghiệm chọn mô hình riêng cho từng bệnh trên 22 bệnh nhân validation cũng không khả thi: tập validation quá nhỏ dẫn đến chọn nhầm mô hình nhãn bệnh nhân cho \texttt{spondylolisthesis}, kéo AUPRC kiểm tra xuống 0,244.
+ \item \textbf{Thí nghiệm đánh disc labels và lấy mẫu cân bằng cải thiện mạnh metrics của hai bệnh hiếm:} So với patient-label model (\texttt{disc\_herniation} đạt AUC 0,462; \texttt{spondylolisthesis} đạt AUPRC 0,244), giám sát theo từng đĩa nâng AUC của \texttt{disc\_herniation} lên 0,624, còn kết hợp lấy mẫu cân bằng đưa \texttt{spondylolisthesis} lên AUC 0,836 và AUPRC 0,702. Đổi lại, lấy mẫu cân bằng làm giảm AUC của ba bệnh phổ biến (Bảng~\ref{tab:per_class_auc}: \texttt{disc\_bulging} giảm 0,110; \texttt{endplate\_irregularity} giảm 0,083; \texttt{modic\_changes} giảm 0,051) do các đĩa chỉ mang bệnh phổ biến hoặc đĩa lành xuất hiện ít hơn khi huấn luyện (Phụ lục~\ref{app:loss}); với cỡ mẫu 43 bệnh nhân, mức giảm này mới mang tính xu hướng.
+ \item \textbf{Chênh lệch ở bệnh phổ biến không đáng kể và không đủ cơ sở để chọn mô hình theo lớp:} Trên \texttt{disc\_narrowing} và \texttt{modic\_changes}, patient-label model chỉ nhỉnh hơn rất nhẹ (AUPRC lần lượt 0,994 so với 0,985 và 0,970 so với 0,965). Do tập kiểm tra cố định chỉ có khoảng 5 ca âm ở \texttt{disc\_narrowing}, sai khác này tương đương thay đổi thứ hạng của 1--2 bệnh nhân. Thực nghiệm chọn mô hình riêng cho từng bệnh trên 22 bệnh nhân validation cũng không khả thi: tập validation quá nhỏ dẫn đến chọn nhầm patient-label model cho \texttt{spondylolisthesis}, kéo AUPRC kiểm tra xuống 0,244.
 \end{itemize}
 
 \section{Kiểm tra độ ổn định của kết quả}\label{sec:stability}
@@ -765,7 +765,7 @@ Mục này cùng Mục~\ref{sec:stability} và Mục~\ref{sec:components} xem x�
 
 \begin{table}[H]
  \centering
- \caption[Mô hình nhãn từng đĩa + lấy mẫu cân bằng, huấn luyện 3 lần với seed 42, 43, 44]{Mô hình nhãn từng đĩa + lấy mẫu cân bằng, huấn luyện 3 lần với seed 42, 43, 44 ( holdout 43 bệnh nhân, ngưỡng 0,70; Precision, Recall trung bình theo bệnh; độ lệch chuẩn mẫu, chia cho $n-1$, tính từ số chưa làm tròn)}
+ \caption[Mô hình disc labels + sampler, huấn luyện 3 lần với seed 42, 43, 44]{Mô hình disc labels + sampler, huấn luyện 3 lần với seed 42, 43, 44 ( holdout 43 bệnh nhân, ngưỡng 0,70; Precision, Recall trung bình theo bệnh; độ lệch chuẩn mẫu, chia cho $n-1$, tính từ số chưa làm tròn)}
  \label{tab:seed_var}
  \renewcommand{\arraystretch}{1.2}
  \begin{tabular}{@{}l c c c@{}}
@@ -780,11 +780,11 @@ Mục này cùng Mục~\ref{sec:stability} và Mục~\ref{sec:components} xem x�
  \end{tabular}
 \end{table}
 
-\textbf{Đánh giá chéo trên cả 216 bệnh nhân} (Bảng~\ref{tab:cv5}). Trên 216 bệnh nhân, AUC thấp hơn trên holdout (0,65 đến 0,72 so với 0,78 đến 0,81), một phần vì cấu hình đã được chọn theo kết quả trên holdout. Mô hình kết hợp nhãn bệnh nhân và nhãn từng đĩa đạt AUC 0,724, khoảng tin cậy 95\% từ 0,687 đến 0,757, nằm trên AUC của mọi cấu hình trong bài báo (đây chỉ là đối chiếu tham khảo, không phải kiểm định, vì số của bài báo đo trên tập test khác; xem Mục~\ref{sec:limits}). 
+\textbf{Đánh giá chéo trên cả 216 bệnh nhân} (Bảng~\ref{tab:cv5}). Trên 216 bệnh nhân, AUC thấp hơn trên holdout (0,65 đến 0,72 so với 0,78 đến 0,81), một phần vì cấu hình đã được chọn theo kết quả trên holdout. Mô hình kết hợp patient labels và disc labels đạt AUC 0,724, khoảng tin cậy 95\% từ 0,687 đến 0,757, nằm trên AUC của mọi cấu hình trong bài báo (đây chỉ là đối chiếu tham khảo, không phải kiểm định, vì số của bài báo đo trên tập test khác; xem Mục~\ref{sec:limits}). 
 
-Mô hình kết hợp lấy trung bình xác suất của 3 mạng với trọng số bằng nhau: 1 mạng nhãn từng đĩa + lấy mẫu cân bằng và 2 mạng nhãn bệnh nhân, nên mô hình nhãn bệnh nhân chiếm 2/3 trọng số dù AUC thấp hơn.
+Mô hình kết hợp lấy trung bình xác suất của 3 mạng với trọng số bằng nhau: 1 disc-label network + lấy mẫu cân bằng và 2 patient-label network, nên patient-label model chiếm 2/3 trọng số dù AUC thấp hơn.
 
-Mạng nhãn bệnh nhân thứ hai không phải bản chạy lại với seed khác mà dùng cấu hình điều chỉnh: tốc độ học của ViT $5\times10^{-6}$, weight decay 0,05, 12 epoch, Dropout 0,5 và thêm xoay, co giãn, dịch ảnh nhẹ; nó đạt AUC 0,628. Cách gán trọng số này không được chọn theo dữ liệu. Precision và Recall trong bảng này tính trung bình theo bệnh, khác cách tính của bài báo (trung bình theo bệnh nhân), nên không so với số của bài báo.
+Patient-label network thứ hai không phải bản chạy lại với seed khác mà dùng cấu hình điều chỉnh: tốc độ học của ViT $5\times10^{-6}$, weight decay 0,05, 12 epoch, Dropout 0,5 và thêm xoay, co giãn, dịch ảnh nhẹ; nó đạt AUC 0,628. Cách gán trọng số này không được chọn theo dữ liệu. Precision và Recall trong bảng này tính trung bình theo bệnh, khác cách tính của bài báo (trung bình theo bệnh nhân), nên không so với số của bài báo.
 
 \begin{table}[H]
  \centering
@@ -796,19 +796,19 @@ Mạng nhãn bệnh nhân thứ hai không phải bản chạy lại với seed 
  \toprule
  \textbf{Mô hình} & \textbf{Precision} & \textbf{Recall} & \textbf{AUC} & \textbf{AUPRC} \\
  \midrule
- Nhãn bệnh nhân (một lần chạy) & $0{,}6634$ & $0{,}7377$ & $0{,}6498$ & $0{,}7108$ \\
- Nhãn từng đĩa + lấy mẫu cân bằng & $0{,}7321$ & $0{,}6062$ & $0{,}7020$ & $0{,}7439$ \\
+ Patient labels (một lần chạy) & $0{,}6634$ & $0{,}7377$ & $0{,}6498$ & $0{,}7108$ \\
+ Disc labels + sampler & $0{,}7321$ & $0{,}6062$ & $0{,}7020$ & $0{,}7439$ \\
  Như trên, bỏ trọng số bệnh hiếm trong loss & $0{,}7091$ & $0{,}6166$ & $0{,}6811$ & $0{,}7385$ \\
- \textbf{Kết hợp nhãn bệnh nhân và nhãn từng đĩa (trung bình 3 mạng: 1 mạng nhãn từng đĩa và 2 mạng nhãn bệnh nhân)} & $\mathbf{0{,}7078}$ & $\mathbf{0{,}7065}$ & $\mathbf{0{,}7235}$ & $\mathbf{0{,}7508}$ \\
+ \textbf{Kết hợp patient labels và disc labels (trung bình 3 mạng: 1 disc-label network và 2 patient-label network)} & $\mathbf{0{,}7078}$ & $\mathbf{0{,}7065}$ & $\mathbf{0{,}7235}$ & $\mathbf{0{,}7508}$ \\
  \bottomrule
  \end{tabular}
 \end{adjustbox}
 \end{table}
 
-\textbf{Dùng cả lấy mẫu cân bằng lẫn trọng số trong loss.} Mô hình nhãn từng đĩa + lấy mẫu cân bằng lúc này dùng cùng lúc hai cách: lấy mẫu cân bằng và trọng số cho bệnh hiếm trong loss. Bản thử bỏ trọng số, chỉ giữ lấy mẫu. AUC giảm từ 0,702 xuống 0,681, nhưng chênh lệch này có thể do ngẫu nhiên ($p = 0{,}20$, Bảng~\ref{tab:paired_boot}). Mục~\ref{sec:imbalance} trả lời lại câu hỏi này kỹ hơn và cuối cùng chọn cấu hình \textit{Chỉ lấy mẫu}.
+\textbf{Dùng cả lấy mẫu cân bằng lẫn trọng số trong loss.} Mô hình disc labels + sampler lúc này dùng cùng lúc hai cách: lấy mẫu cân bằng và trọng số cho bệnh hiếm trong loss. Bản thử bỏ trọng số, chỉ giữ lấy mẫu. AUC giảm từ 0,702 xuống 0,681, nhưng chênh lệch này có thể do ngẫu nhiên ($p = 0{,}20$, Bảng~\ref{tab:paired_boot}). Mục~\ref{sec:imbalance} trả lời lại câu hỏi này kỹ hơn và cuối cùng chọn cấu hình \textit{Sampler only}.
 
 \subsection{Kiểm định chênh lệch giữa các mô hình}\label{sec:paired}
-Bảng~\ref{tab:paired_boot} so sánh từng cặp mô hình bằng lặp lại 10.000 lần việc lấy ngẫu nhiên 216 bệnh nhân; mỗi lần tính chênh lệch AUC của hai mô hình trên cùng mẫu, $p$ hai phía, chưa hiệu chỉnh cho nhiều phép kiểm định. Mô hình nhãn từng đĩa + lấy mẫu cân bằng tốt hơn mô hình nhãn bệnh nhân có ý nghĩa thống kê ($p = 0{,}011$); lưu ý hai mô hình khác nhau cả ở cách cắt ảnh, cách gán nhãn và cách lấy mẫu. Mô hình kết hợp hơn mô hình nhãn từng đĩa + lấy mẫu cân bằng 0,022 AUC, nhưng chưa đạt mức ý nghĩa 0,05 ($p = 0{,}051$). Chênh lệch với bản bỏ trọng số bệnh hiếm không có ý nghĩa thống kê ($p = 0{,}20$).
+Bảng~\ref{tab:paired_boot} so sánh từng cặp mô hình bằng lặp lại 10.000 lần việc lấy ngẫu nhiên 216 bệnh nhân; mỗi lần tính chênh lệch AUC của hai mô hình trên cùng mẫu, $p$ hai phía, chưa hiệu chỉnh cho nhiều phép kiểm định. Mô hình disc labels + sampler tốt hơn patient-label model có ý nghĩa thống kê ($p = 0{,}011$); lưu ý hai mô hình khác nhau cả ở cách cắt ảnh, cách gán nhãn và cách lấy mẫu. Mô hình kết hợp hơn disc-label model + lấy mẫu cân bằng 0,022 AUC, nhưng chưa đạt mức ý nghĩa 0,05 ($p = 0{,}051$). Chênh lệch với bản bỏ trọng số bệnh hiếm không có ý nghĩa thống kê ($p = 0{,}20$).
 
 \begin{table}[H]
  \centering
@@ -820,16 +820,16 @@ Bảng~\ref{tab:paired_boot} so sánh từng cặp mô hình bằng lặp lại 
  \toprule
  \textbf{So sánh} & \textbf{$\Delta$AUC [CI 95\%]} & \textbf{$p$ (AUC)} & \textbf{$\Delta$AUPRC [CI 95\%]} & \textbf{$p$ (AUPRC)} \\
  \midrule
- Nhãn từng đĩa + lấy mẫu cân bằng so với nhãn bệnh nhân & $+0{,}0522$ $[+0{,}0129;\, +0{,}0920]$ & $\mathbf{0{,}0112}$ & $+0{,}0331$ $[+0{,}0089;\, +0{,}0576]$ & $\mathbf{0{,}0072}$ \\
- \textbf{Kết hợp nhãn bệnh nhân và nhãn từng đĩa so với nhãn bệnh nhân} & $\mathbf{+0{,}0736}$ $[+0{,}0449;\, +0{,}1043]$ & $\mathbf{0{,}0001}$ & $\mathbf{+0{,}0401}$ $[+0{,}0206;\, +0{,}0611]$ & $\mathbf{0{,}0001}$ \\
- Kết hợp nhãn bệnh nhân và nhãn từng đĩa so với nhãn từng đĩa + lấy mẫu cân bằng & $+0{,}0215$ $[-0{,}0001;\, +0{,}0425]$ & $0{,}0506$ & $+0{,}0070$ $[-0{,}0076;\, +0{,}0236]$ & $0{,}3476$ \\
- Nhãn từng đĩa + lấy mẫu cân bằng so với bản bỏ trọng số bệnh hiếm & $+0{,}0209$ $[-0{,}0105;\, +0{,}0528]$ & $0{,}1988$ & $+0{,}0054$ $[-0{,}0122;\, +0{,}0248]$ & $0{,}4996$ \\
+ Disc labels + sampler so với patient labels & $+0{,}0522$ $[+0{,}0129;\, +0{,}0920]$ & $\mathbf{0{,}0112}$ & $+0{,}0331$ $[+0{,}0089;\, +0{,}0576]$ & $\mathbf{0{,}0072}$ \\
+ \textbf{Kết hợp patient labels và disc labels so với patient labels} & $\mathbf{+0{,}0736}$ $[+0{,}0449;\, +0{,}1043]$ & $\mathbf{0{,}0001}$ & $\mathbf{+0{,}0401}$ $[+0{,}0206;\, +0{,}0611]$ & $\mathbf{0{,}0001}$ \\
+ Kết hợp patient labels và disc labels so với disc labels + sampler & $+0{,}0215$ $[-0{,}0001;\, +0{,}0425]$ & $0{,}0506$ & $+0{,}0070$ $[-0{,}0076;\, +0{,}0236]$ & $0{,}3476$ \\
+ Disc labels + sampler so với bản bỏ trọng số bệnh hiếm & $+0{,}0209$ $[-0{,}0105;\, +0{,}0528]$ & $0{,}1988$ & $+0{,}0054$ $[-0{,}0122;\, +0{,}0248]$ & $0{,}4996$ \\
  \bottomrule
  \end{tabular}}
 \end{table}
 
 \subsection{Kết quả từng bệnh và chọn ngưỡng riêng cho từng bệnh}\label{sec:per_disease_threshold}
- Bảng~\ref{tab:oof_cm_nested} đếm số ca đúng và sai của từng bệnh trên 216 bệnh nhân, với mô hình kết hợp nhãn bệnh nhân và nhãn từng đĩa ở Bảng~\ref{tab:cv5} (chưa phải mô hình cuối), và so sánh hai cách đặt ngưỡng:
+ Bảng~\ref{tab:oof_cm_nested} đếm số ca đúng và sai của từng bệnh trên 216 bệnh nhân, với mô hình kết hợp patient labels và disc labels ở Bảng~\ref{tab:cv5} (chưa phải mô hình cuối), và so sánh hai cách đặt ngưỡng:
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
  \item Dùng chung ngưỡng $0{,}70$ cho mọi bệnh, như bài báo.
  \item Mỗi bệnh có ngưỡng riêng. Ngưỡng dùng cho bệnh nhân ở một phần dữ liệu chỉ được chọn trên 4 phần còn lại, nên khi chọn ngưỡng không dùng nhãn của chính bệnh nhân đó. Tuy vậy, xác suất trên 4 phần kia đến từ các mô hình đã học trên phần đang xét, nên vẫn có rò rỉ gián tiếp nhỏ. Ngưỡng được chọn để Sensitivity + Specificity lớn nhất, với Specificity tối thiểu 0,50.
@@ -883,7 +883,7 @@ Ba thí nghiệm nhỏ đánh giá các thành phần của mô hình. Mỗi th�
  & \multicolumn{2}{c|}{\textbf{Trung bình 3 lần ($\pm$ độ lệch chuẩn)}} & \multicolumn{4}{c}{\textbf{Trung bình xác suất 3 seed, ngưỡng 0,70}} \\
  \textbf{Cấu hình} & \textbf{AUC} & \textbf{AUPRC} & \textbf{P / R theo bệnh} & \textbf{P / R theo bệnh nhân} & \textbf{AUC} & \textbf{AUPRC} \\
  \midrule
- Gốc (nhãn từng đĩa + lấy mẫu cân bằng) & $\mathbf{0{,}7825 \pm 0{,}016}$ & $\mathbf{0{,}8254 \pm 0{,}028}$ & $\mathbf{0{,}8214}$ / $0{,}7407$ & $0{,}7857$ / $0{,}7324$ & $\mathbf{0{,}8057}$ & $\mathbf{0{,}8451}$ \\
+ Gốc (disc labels + sampler) & $\mathbf{0{,}7825 \pm 0{,}016}$ & $\mathbf{0{,}8254 \pm 0{,}028}$ & $\mathbf{0{,}8214}$ / $0{,}7407$ & $0{,}7857$ / $0{,}7324$ & $\mathbf{0{,}8057}$ & $\mathbf{0{,}8451}$ \\
  Chuẩn hóa ảnh kiểu CLIP & $0{,}7708 \pm 0{,}023$ & $0{,}7990 \pm 0{,}019$ & $0{,}7591$ / $0{,}6856$ & $0{,}7469$ / $0{,}6871$ & $0{,}7907$ & $0{,}8043$ \\
  Tắt nhánh văn bản & $0{,}7783 \pm 0{,}033$ & $0{,}8169 \pm 0{,}037$ & $0{,}8043$ / $\mathbf{0{,}7606}$ & $\mathbf{0{,}8145}$ / $\mathbf{0{,}7557}$ & $0{,}8026$ & $0{,}8379$ \\
  \bottomrule
@@ -934,9 +934,9 @@ Bảng~\ref{tab:hyp_summary} tóm tắt kết quả kiểm tra sáu giả thuy�
  H1 & Đổi sang BiomedCLIP, chỉ huấn luyện một phần & Sửa đóng băng và cách chọn checkpoint cùng lúc: AUC 0,503 (v1 gần như chưa học được) lên 0,589 (holdout), không tách được phần của từng sửa đổi; kỳ vọng huấn luyện ổn định hơn chưa được đo riêng. Chưa chạy MedCLIP trong cùng quy trình nên chưa biết phần đóng góp của BiomedCLIP & Chấp nhận có điều kiện \\
  H2 & Sửa trục cắt lát, 3 lát liền kề & AUC 0,589 lên 0,705 (holdout); hai thay đổi làm cùng lúc & Chấp nhận có điều kiện \\
  H3 & Cắt vùng cột sống bằng mask & AUC 0,705 lên 0,780; Precision trung bình theo bệnh 0,613 lên 0,752 (holdout) & Chấp nhận \\
- H4 & Dùng nhãn từng đĩa & Holdout: AUC \texttt{disc\_herniation} 0,46 lên 0,62. 216 bệnh nhân: nhãn từng đĩa + lấy mẫu cân bằng hơn mô hình nhãn bệnh nhân 0,052 AUC, $p = 0{,}011$, nhưng mô hình này còn khác mô hình nhãn bệnh nhân ở cách cắt ảnh và lấy mẫu & Chấp nhận có điều kiện \\
+ H4 & Dùng disc labels & Holdout: AUC \texttt{disc\_herniation} 0,46 lên 0,62. 216 bệnh nhân: disc labels + sampler hơn patient-label model 0,052 AUC, $p = 0{,}011$, nhưng mô hình này còn khác patient-label model ở cách cắt ảnh và lấy mẫu & Chấp nhận có điều kiện \\
  H5 & Lấy mẫu cân bằng để dùng được ngưỡng 0,70 & Holdout: Recall ở ngưỡng 0,70 (trung bình theo bệnh) tăng từ 0,320 lên 0,741. Nhưng trên 216 bệnh nhân, hai bệnh hiếm vẫn gần như không được báo ở ngưỡng 0,70 & Chấp nhận một phần \\
- H6 & Kết hợp mô hình nhãn bệnh nhân và nhãn từng đĩa & 216 bệnh nhân: mô hình kết hợp đạt AUC 0,724 (khoảng tin cậy 95\% từ 0,687 đến 0,757); hơn mô hình nhãn bệnh nhân với $p < 0{,}001$; nhưng chỉ hơn mô hình nhãn từng đĩa 0,022 AUC (0,724 so với 0,702; lặp lại 10.000 lần, $p = 0{,}051$, khoảng tin cậy của chênh lệch từ $-0{,}0001$ đến $+0{,}0425$), và mô hình cuối không dùng cách kết hợp này & Chấp nhận một phần \\
+ H6 & Kết hợp patient-label model và disc labels & 216 bệnh nhân: mô hình kết hợp đạt AUC 0,724 (khoảng tin cậy 95\% từ 0,687 đến 0,757); hơn patient-label model với $p < 0{,}001$; nhưng chỉ hơn disc-label model 0,022 AUC (0,724 so với 0,702; lặp lại 10.000 lần, $p = 0{,}051$, khoảng tin cậy của chênh lệch từ $-0{,}0001$ đến $+0{,}0425$), và mô hình cuối không dùng cách kết hợp này & Chấp nhận một phần \\
  \bottomrule
  \end{tabular}
 \end{table}
@@ -951,8 +951,8 @@ Bảng~\ref{tab:hyp_summary} tóm tắt kết quả kiểm tra sáu giả thuy�
 Bài báo gốc~\cite{ly2026} xử lý mất cân bằng chủ yếu ở hàm loss và cách lấy mẫu, trên ảnh MRI nguyên khung, và đạt AUC 0,570 đến 0,608. Các thí nghiệm ở Chương~4 chỉ ra ba yếu tố chính tạo nên mức 0,734 của đề tài; yếu tố thứ tư (backbone) có thể góp phần nhưng chưa được kiểm tra riêng:
 \begin{enumerate}[leftmargin=1.5em, itemsep=4pt]
  \item \textbf{Cắt vùng cột sống bằng mask và ghép 3 lát liền kề.} Thay vì đưa nguyên ảnh (phần lớn là mô mềm xung quanh) vào mạng, đề tài ghép 3 lát liền kề thành một ảnh và cắt vùng cột sống theo mask, nên vùng cột sống chiếm diện tích lớn hơn khoảng 3 lần trong ảnh $224 \times 224$. Trên holdout, riêng bước cắt bằng mask nâng AUC từ 0,705 lên 0,780 và Precision từ 0,613 lên 0,752.
- \item \textbf{Học theo nhãn từng đĩa thay vì nhãn bệnh nhân.} Với bệnh khu trú như thoát vị, gán nhãn bệnh nhân cho mọi đĩa làm khoảng 84\% số đĩa mang nhãn ``có thoát vị'' thực ra bình thường. Cắt riêng từng đĩa, dùng đúng nhãn của đĩa đó và lấy mẫu cân bằng (ba thay đổi làm cùng lúc) nâng AUC trên 216 bệnh nhân từ 0,650 lên 0,702 ($p = 0{,}011$); \texttt{disc\_herniation} tăng từ 0,457 lên 0,557, và lên 0,634 khi thêm lát cắt lệch bên, gộp trung bình và lấy trung bình hai seed.
- \item \textbf{Lấy mẫu cân bằng và huấn luyện đủ số epoch.} Trong 6 cách xử lý mất cân bằng, bỏ dừng sớm theo validation quá nhỏ (+0,023 AUC) và lấy mẫu cân bằng theo bệnh (AUC \texttt{spondylolisthesis} 0,681 đến 0,692, so với 0,613 và 0,626 của DRW và \textit{Chỉ trọng số}) quan trọng hơn bản thân hàm loss: sáu cấu hình chênh nhau không quá 0,01 AUC trung bình.
+ \item \textbf{Học theo disc labels thay vì patient labels.} Với bệnh khu trú như thoát vị, gán patient labels cho mọi đĩa làm khoảng 84\% số đĩa mang nhãn ``có thoát vị'' thực ra bình thường. Cắt riêng từng đĩa, dùng đúng nhãn của đĩa đó và lấy mẫu cân bằng (ba thay đổi làm cùng lúc) nâng AUC trên 216 bệnh nhân từ 0,650 lên 0,702 ($p = 0{,}011$); \texttt{disc\_herniation} tăng từ 0,457 lên 0,557, và lên 0,634 khi thêm lát cắt lệch bên, gộp trung bình và lấy trung bình hai seed.
+ \item \textbf{Lấy mẫu cân bằng và huấn luyện đủ số epoch.} Trong 6 cách xử lý mất cân bằng, bỏ dừng sớm theo validation quá nhỏ (+0,023 AUC) và lấy mẫu cân bằng theo bệnh (AUC \texttt{spondylolisthesis} 0,681 đến 0,692, so với 0,613 và 0,626 của DRW và \textit{Class weights only}) quan trọng hơn bản thân hàm loss: sáu cấu hình chênh nhau không quá 0,01 AUC trung bình.
  \item \textbf{Backbone BiomedCLIP.} BiomedCLIP được huấn luyện trước trên ảnh y khoa đa dạng, có cả MRI, còn MedCLIP chủ yếu trên X-quang ngực. Nhánh văn bản gần như không đóng góp (tắt nhánh này, AUC 0,782 thành 0,778), nên lợi ích nếu có nằm ở phần ảnh. Đề tài chưa chạy MedCLIP trong cùng quy trình nên chưa tách được phần này.
 \end{enumerate}
 
@@ -961,8 +961,8 @@ Bài báo gốc~\cite{ly2026} xử lý mất cân bằng chủ yếu ở hàm lo
 \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
  \item \textbf{Cần segmentation mask có sẵn.} Mô hình dùng segmentation mask của SPIDER. Thí nghiệm làm lệch mask $\pm 15\%$ lúc testing không thay đổi AUC (AUPRC giảm khoảng 0,02), nhưng muốn dùng trên ảnh mới cần thay bằng mask từ mô hình phân đoạn tự động (ví dụ nnU-Net~\cite{isensee2021}).
 
- \item \textbf{Không có code paper gốc.} Đề tài cài đặt lại từ mô tả trong bài báo, không có mã nguồn hay tập test của nhóm tác giả; số của bài báo đo trên khoảng 44 bệnh nhân test, không kèm khoảng tin cậy. Nhãn bệnh nhân do đề tài tự định nghĩa từ bảng chấm điểm (ví dụ \texttt{disc\_degeneration} là Pfirrmann từ 4 trở lên~\cite{pfirrmann2001}) nên có thể khác bài báo.
- \item \textbf{Class \texttt{disc\_herniation} vẫn chưa giải quyết hoàn toàn.} Lợi ích của \textit{Thêm lát hai bên} chỉ rõ khi gộp trung bình qua các ảnh đĩa; với gộp lớn nhất, seed thứ hai không hơn \textit{Chỉ lấy mẫu}. \textit{Thêm lát hai bên} còn có gấp 3 số bước cập nhật, nên chưa tách được phần do nhìn thấy lát lệch bên với phần do huấn luyện lâu hơn. Gộp hai bậc (trung bình 3 nhóm lát của mỗi đĩa rồi lấy lớn nhất) chỉ đạt 0,600 và 0,560, thấp hơn cả gộp lớn nhất trực tiếp, nên có thể mô hình đang dựa vào mức thoái hóa chung của cột sống hơn là nhìn thấy khối thoát vị; giả thuyết này chưa được kiểm chứng.
+ \item \textbf{Không có code paper gốc.} Đề tài cài đặt lại từ mô tả trong bài báo, không có mã nguồn hay tập test của nhóm tác giả; số của bài báo đo trên khoảng 44 bệnh nhân test, không kèm khoảng tin cậy. Patient labels do đề tài tự định nghĩa từ bảng chấm điểm (ví dụ \texttt{disc\_degeneration} là Pfirrmann từ 4 trở lên~\cite{pfirrmann2001}) nên có thể khác bài báo.
+ \item \textbf{Class \texttt{disc\_herniation} vẫn chưa giải quyết hoàn toàn.} Lợi ích của \textit{Bilateral slabs} chỉ rõ khi gộp trung bình qua các ảnh đĩa; với gộp lớn nhất, seed thứ hai không hơn \textit{Sampler only}. \textit{Bilateral slabs} còn có gấp 3 số bước cập nhật, nên chưa tách được phần do nhìn thấy lát lệch bên với phần do huấn luyện lâu hơn. Gộp hai bậc (trung bình 3 nhóm lát của mỗi đĩa rồi lấy lớn nhất) chỉ đạt 0,600 và 0,560, thấp hơn cả gộp lớn nhất trực tiếp, nên có thể mô hình đang dựa vào mức thoái hóa chung của cột sống hơn là nhìn thấy khối thoát vị; giả thuyết này chưa được kiểm chứng.
  \item \textbf{Chưa có thí nghiệm các bước preprocessing khác nhau.} Khung cắt bị kéo méo thành hình vuông và không xoay theo độ nghiêng của đĩa; không có các bước augumentation. Bệnh nhân có cả T1 và T2 có số ảnh đĩa gấp đôi, nên dễ có xác suất cao hơn khi gộp bằng giá trị lớn nhất (26 trong 216 bệnh nhân chỉ có một loại ảnh).
 \end{enumerate}
 
@@ -975,7 +975,7 @@ Bài báo gốc~\cite{ly2026} xử lý mất cân bằng chủ yếu ở hàm lo
 Đề tài đã cài đặt lại bài toán chẩn đoán đa nhãn 7 bệnh cột sống thắt lưng trên SPIDER và xây dựng mô hình dựa trên BiomedCLIP, cắt ảnh theo từng đĩa đệm. Các kết quả chính:
 \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
  \item \textbf{AUC cao hơn rõ các cấu hình của bài báo.} Đánh giá chéo 5-fold trên 216 bệnh nhân, mô hình cuối đạt AUC 0,734 (khoảng tin cậy 95\%: 0,699 đến 0,766) và AP 0,777, so với 0,570 đến 0,608 của bài báo (đối chiếu trên tập test khác, mô hình dùng mask có sẵn).
- \item \textbf{Cải thiện đến từ cách chuẩn bị dữ liệu.} Cắt vùng cột sống bằng mask, 3 lát liền kề và học theo nhãn từng đĩa đóng góp phần lớn mức tăng (nhãn từng đĩa + lấy mẫu cân bằng hơn mô hình nhãn bệnh nhân với $p = 0{,}011$). Sáu cách xử lý mất cân bằng (CB-ASL hay BCE, có hay không lấy mẫu cân bằng, DRW) chênh nhau không quá 0,01 AUC trung bình, và nhánh văn bản gần như không đóng góp.
+ \item \textbf{Cải thiện đến từ cách chuẩn bị dữ liệu.} Cắt vùng cột sống bằng mask, 3 lát liền kề và học theo disc labels đóng góp phần lớn mức tăng (disc labels + sampler hơn patient-label model với $p = 0{,}011$). Sáu cách xử lý mất cân bằng (CB-ASL hay BCE, có hay không lấy mẫu cân bằng, DRW) chênh nhau không quá 0,01 AUC trung bình, và nhánh văn bản gần như không đóng góp.
  \item \textbf{Ngưỡng chung 0,70 không phù hợp để đánh giá trên dữ liệu này.} Vì 5 trong 7 bệnh có tỉ lệ mắc trên 50\%, cách luôn đoán ``có'' cho các bệnh phổ biến đã đạt Precision và Recall 0,804 và 0,894, và AUPRC hình thang 0,821. AUC, AP và ngưỡng riêng cho từng bệnh phù hợp hơn: với ngưỡng riêng, mô hình cuối phát hiện 72\% ca \texttt{disc\_herniation} và \texttt{spondylolisthesis}, với Precision 0,37 và 0,25 (tỉ lệ mắc 0,30 và 0,18).
  \item \textbf{Bệnh hiếm vẫn là điểm yếu.} Thêm lát cắt lệch bên, gộp trung bình và lấy trung bình hai seed đưa AUC \texttt{disc\_herniation} từ 0,568 lên 0,634 và AP từ 0,377 lên 0,478, nhưng khoảng tin cậy của mức tăng còn chứa 0; thoát vị đĩa đệm và trượt đốt sống vẫn là hai bệnh khó nhất.
 \end{enumerate}
@@ -1120,7 +1120,7 @@ in \textit{Proc. Int. Conf. Machine Learning (ICML)}, 2018, pp.~2127--2136.
  {PHỤ LỤC \thechapter.}{0.5em}{}
 
 \chapter{KẾT QUẢ TỪNG SEED}
-Bảng~\ref{tab:app_seeds} là kết quả từng lần huấn luyện của mô hình nhãn từng đĩa + lấy mẫu cân bằng, trên holdout 43 bệnh nhân, ngưỡng 0,70. So với Bảng~\ref{tab:seed_var} ở Chương~4, bảng này ghi thêm kết quả từng seed, epoch được chọn và F1. Ở các lần chạy này, checkpoint được chọn theo validation, nên mỗi seed dừng ở một epoch khác nhau (cột thứ hai). Độ lệch chuẩn là độ lệch chuẩn mẫu (chia cho $n-1$, với $n=3$).
+Bảng~\ref{tab:app_seeds} là kết quả từng lần huấn luyện của disc-label model + lấy mẫu cân bằng, trên holdout 43 bệnh nhân, ngưỡng 0,70. So với Bảng~\ref{tab:seed_var} ở Chương~4, bảng này ghi thêm kết quả từng seed, epoch được chọn và F1. Ở các lần chạy này, checkpoint được chọn theo validation, nên mỗi seed dừng ở một epoch khác nhau (cột thứ hai). Độ lệch chuẩn là độ lệch chuẩn mẫu (chia cho $n-1$, với $n=3$).
 
 \begin{table}[H]
  \centering
@@ -1166,12 +1166,12 @@ Phụ lục này mô tả sáu cấu hình xử lý mất cân bằng ở Mục~
 \toprule
 Cấu hình & Cách lấy mẫu & Loss & Trọng số bệnh & Lịch & Mục đích\\
 \midrule
-\textit{Lấy mẫu + trọng số} & Theo bệnh & CB-ASL & $\beta=0{,}35$ & 10 epoch & Đo tác dụng của việc bỏ dừng sớm\\
-\textit{Chỉ lấy mẫu} & Theo bệnh & CB-ASL & $\beta=0$ & 10 epoch & Bỏ trọng số, chỉ giữ lấy mẫu cân bằng\\
-\textit{Chỉ trọng số} & Bình thường & CB-ASL & $\beta=0{,}5$ & 10 epoch & Chỉ cân bằng trong loss\\
+\textit{Sampler + class weights} & Theo bệnh & CB-ASL & $\beta=0{,}35$ & 10 epoch & Đo tác dụng của việc bỏ dừng sớm\\
+\textit{Sampler only} & Theo bệnh & CB-ASL & $\beta=0$ & 10 epoch & Bỏ trọng số, chỉ giữ lấy mẫu cân bằng\\
+\textit{Class weights only} & Bình thường & CB-ASL & $\beta=0{,}5$ & 10 epoch & Chỉ cân bằng trong loss\\
 DRW~\cite{cao2019} & Bình thường & CB-ASL & $\beta=0\to1$ & Từ epoch 8 & Bật trọng số muộn\\
-\textit{BCE} & Bình thường & BCE & $q_c=\sqrt{(N-n_c)/n_c}$ & 10 epoch & So ASL với BCE\\
-\textit{Lấy mẫu theo tổ hợp} (kiểu OSLP) & Theo tổ hợp nhãn & CB-ASL & $\beta=0$ & 10 epoch & Cân bằng theo tổ hợp nhãn\\
+\textit{Weighted BCE} & Bình thường & BCE & $q_c=\sqrt{(N-n_c)/n_c}$ & 10 epoch & So ASL với BCE\\
+\textit{Label-combination sampling} (kiểu OSLP) & Theo tổ hợp nhãn & CB-ASL & $\beta=0$ & 10 epoch & Cân bằng theo tổ hợp nhãn\\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -1181,7 +1181,7 @@ Thiết lập chung: BiomedCLIP ViT-B/16, huấn luyện 2 khối cuối của V
 
 
 \section{Chi tiết bốn phương án cải thiện \texttt{disc\_herniation}}
-\textbf{\textit{Thêm lát hai bên}:} ngoài 3 lát ở giữa đĩa, lấy thêm hai nhóm 3 lát lệch trái và phải một khoảng $d=\max\!\big(2,\operatorname{round}(W_{LR}/4)\big)$ lát, với $W_{LR}$ là bề rộng đĩa theo chiều trái--phải; mỗi nhóm là một ảnh riêng. \textbf{\textit{Chỉ T2}:} chỉ dùng ảnh T2; bệnh nhân không có ảnh T2 thì dùng ảnh T1, cả khi huấn luyện lẫn khi đánh giá. \textbf{\textit{Khung phía sau}:} khung cắt cao $2{,}4h$, rộng $1{,}6w$, tâm dời $0{,}4w$ về phía sau ($h$, $w$: chiều cao và chiều rộng đĩa). \textbf{\textit{Thêm 2 khối và trọng số $\times$2}:} huấn luyện 4 khối cuối của ViT và nhân trọng số \texttt{disc\_herniation} trong loss lên 2 lần.
+\textbf{\textit{Bilateral slabs}:} ngoài 3 lát ở giữa đĩa, lấy thêm hai nhóm 3 lát lệch trái và phải một khoảng $d=\max\!\big(2,\operatorname{round}(W_{LR}/4)\big)$ lát, với $W_{LR}$ là bề rộng đĩa theo chiều trái--phải; mỗi nhóm là một ảnh riêng. \textbf{\textit{T2 only}:} chỉ dùng ảnh T2; bệnh nhân không có ảnh T2 thì dùng ảnh T1, cả khi huấn luyện lẫn khi đánh giá. \textbf{\textit{Posterior crop}:} khung cắt cao $2{,}4h$, rộng $1{,}6w$, tâm dời $0{,}4w$ về phía sau ($h$, $w$: chiều cao và chiều rộng đĩa). \textbf{\textit{Two extra blocks + weight $\times$2}:} huấn luyện 4 khối cuối của ViT và nhân trọng số \texttt{disc\_herniation} trong loss lên 2 lần.
 
 \section{Công thức loss và cách lấy mẫu}
 \label{app:loss}
@@ -1189,7 +1189,7 @@ Thiết lập chung: BiomedCLIP ViT-B/16, huấn luyện 2 khối cuối của V
 Mỗi mẫu huấn luyện $i$ là ảnh cắt quanh một đĩa với nhãn $y_{ic}\in\{0,1\}$, $c=1,\dots,7$. Ký hiệu $z_{ic}$ là logit và $p_{ic}=\sigma(z_{ic})$ là xác suất. $N$ là số ảnh cắt huấn luyện của fold, $n_c$ là số ảnh dương của bệnh $c$ (lấy tối thiểu bằng 1 để tránh chia cho 0), $B$ là kích thước batch (32, tích luỹ gradient 2 bước).
 
 \subsection*{Hàm loss}
-\paragraph{CB-ASL} (\textit{Lấy mẫu + trọng số}, \textit{Chỉ lấy mẫu}, \textit{Chỉ trọng số}, DRW, \textit{Lấy mẫu theo tổ hợp}): công thức~(\ref{eq:cbasl_main}) ở Mục~\ref{sec:arch}, với $\gamma_+=1$, $\gamma_-=3$, $m=0{,}05$. Trọng số bệnh chỉ nhân vào số hạng dương:
+\paragraph{CB-ASL} (\textit{Sampler + class weights}, \textit{Sampler only}, \textit{Class weights only}, DRW, \textit{Label-combination sampling}): công thức~(\ref{eq:cbasl_main}) ở Mục~\ref{sec:arch}, với $\gamma_+=1$, $\gamma_-=3$, $m=0{,}05$. Trọng số bệnh chỉ nhân vào số hạng dương:
 \begin{equation}
 r_c=\Big(\frac{N}{n_c}\Big)^{\beta},\qquad w_c=\frac{r_c}{\frac{1}{7}\sum_{k}r_k}.
 \label{eq:cbw}
@@ -1203,7 +1203,7 @@ w_c(e)=\begin{cases}1, & e<e_{\text{DRW}},\\ w_c\big|_{\beta=1}, & e\ge e_{\text
 \end{equation}
 Bài báo gốc bật DRW ở 92,5--95\% số bước huấn luyện. Ở đây trọng số được bật từ đầu epoch 8 ($70\%$) cho đơn giản; đây là một điểm khác bài báo (xem Mục~\ref{sec:imbalance}).
 
-\paragraph{BCE có trọng số mẫu dương} (cấu hình \textit{BCE}):
+\paragraph{Weighted BCE mẫu dương} (cấu hình \textit{Weighted BCE}):
 \begin{equation}
 \mathcal{L}_{\text{BCE}}=-\frac{1}{7B}\sum_{i,c}\Big[q_c\,y_{ic}\log p_{ic}+(1-y_{ic})\log(1-p_{ic})\Big],\qquad q_c=\sqrt{\frac{N-n_c}{n_c}}.
 \label{eq:bce}
@@ -1213,12 +1213,12 @@ Hệ số $\tfrac{1}{7B}$ ở đây và $\tfrac{1}{B}$ ở (\ref{eq:cbasl_main})
 \subsection*{Cách lấy mẫu}
 Các cách lấy mẫu có trọng số đều rút $N$ mẫu có hoàn lại mỗi epoch, với $\pi_i\propto s_i$.
 \begin{itemize}
- \item \textbf{Bình thường} (\textit{Chỉ trọng số}, DRW, \textit{BCE}): xáo trộn thông thường, $s_i=1$.
- \item \textbf{Theo bệnh} (\textit{Lấy mẫu + trọng số}, \textit{Chỉ lấy mẫu}): với tần suất $f_c=\max(n_c/N,10^{-3})$ (chặn dưới $10^{-3}$ để trọng số không quá lớn),
+ \item \textbf{Bình thường} (\textit{Class weights only}, DRW, \textit{Weighted BCE}): xáo trộn thông thường, $s_i=1$.
+ \item \textbf{Theo bệnh} (\textit{Sampler + class weights}, \textit{Sampler only}): với tần suất $f_c=\max(n_c/N,10^{-3})$ (chặn dưới $10^{-3}$ để trọng số không quá lớn),
  \begin{equation}
  s_i=\begin{cases}\max_{c:\,y_{ic}=1}1/f_c, & \text{nếu ảnh có ít nhất một nhãn dương},\\ 0{,}2, & \text{nếu ảnh không có nhãn dương nào}.\end{cases}
  \end{equation}
- \item \textbf{Theo tổ hợp nhãn, kiểu OSLP} (\textit{Lấy mẫu theo tổ hợp}): gọi $k(i)$ là tổ hợp nhãn của ảnh $i$, $|B_k|$ là số ảnh có cùng tổ hợp, $\mathcal{K}$ là tập các tổ hợp nhãn xuất hiện trong tập huấn luyện, $\mu=N/|\mathcal{K}|$ là kích thước trung bình của một nhóm. Khi đó
+ \item \textbf{Theo tổ hợp nhãn, kiểu OSLP} (\textit{Label-combination sampling}): gọi $k(i)$ là tổ hợp nhãn của ảnh $i$, $|B_k|$ là số ảnh có cùng tổ hợp, $\mathcal{K}$ là tập các tổ hợp nhãn xuất hiện trong tập huấn luyện, $\mu=N/|\mathcal{K}|$ là kích thước trung bình của một nhóm. Khi đó
  \begin{equation}
  s_i=\min\!\Big(\max\big(\mu/|B_{k(i)}|,1\big),10\Big).
  \end{equation}
@@ -1228,7 +1228,7 @@ Các cách lấy mẫu có trọng số đều rút $N$ mẫu có hoàn lại m�
 
 \section{Kết quả khi đặt ngưỡng riêng cho từng bệnh}
 \label{app:thresholds}
-Bảng~\ref{tab:imbalance_op} dùng ngưỡng riêng cho từng bệnh thay vì ngưỡng chung 0,70. Ngưỡng của mỗi bệnh được chọn trên 4 phần dữ liệu và áp dụng cho phần còn lại. Với 5 bệnh phổ biến, chọn ngưỡng cho F1 cao nhất; với hai bệnh hiếm, chọn ngưỡng có Precision cao nhất trong các ngưỡng đạt Recall từ 0,70 trở lên. Bảng này chỉ để tham khảo; kết quả chính của đề tài dùng ngưỡng chung 0,70. Ngưỡng được chọn trên dự đoán đánh giá chéo của 4 phần còn lại, mà các dự đoán đó đến từ mô hình có dùng phần đang đánh giá khi huấn luyện, nên vẫn có rò rỉ gián tiếp. Kết quả của mô hình cuối với cùng cách chọn ngưỡng ở Bảng~\ref{tab:hernia_final}. Lưu ý Macro-F1 của \textit{Lấy mẫu + trọng số} đến \textit{Lấy mẫu theo tổ hợp} (0,747 đến 0,754) chỉ hơn cách luôn đoán ``có'' cho cả 7 bệnh (0,744) rất ít, vì 5 trong 7 bệnh có tỉ lệ mắc từ 69\% trở lên; F1 ở ngưỡng riêng vì vậy không phân biệt được các cấu hình. Recall theo bệnh nhân của cách luôn đoán ``có'' cho cả 7 bệnh là 0,986 chứ không phải 1, vì 3 bệnh nhân không mắc bệnh nào được tính Recall bằng 0 (Mục~\ref{sec:metrics}).
+Bảng~\ref{tab:imbalance_op} dùng ngưỡng riêng cho từng bệnh thay vì ngưỡng chung 0,70. Ngưỡng của mỗi bệnh được chọn trên 4 phần dữ liệu và áp dụng cho phần còn lại. Với 5 bệnh phổ biến, chọn ngưỡng cho F1 cao nhất; với hai bệnh hiếm, chọn ngưỡng có Precision cao nhất trong các ngưỡng đạt Recall từ 0,70 trở lên. Bảng này chỉ để tham khảo; kết quả chính của đề tài dùng ngưỡng chung 0,70. Ngưỡng được chọn trên dự đoán đánh giá chéo của 4 phần còn lại, mà các dự đoán đó đến từ mô hình có dùng phần đang đánh giá khi huấn luyện, nên vẫn có rò rỉ gián tiếp. Kết quả của mô hình cuối với cùng cách chọn ngưỡng ở Bảng~\ref{tab:hernia_final}. Lưu ý Macro-F1 của \textit{Sampler + class weights} đến \textit{Label-combination sampling} (0,747 đến 0,754) chỉ hơn cách luôn đoán ``có'' cho cả 7 bệnh (0,744) rất ít, vì 5 trong 7 bệnh có tỉ lệ mắc từ 69\% trở lên; F1 ở ngưỡng riêng vì vậy không phân biệt được các cấu hình. Recall theo bệnh nhân của cách luôn đoán ``có'' cho cả 7 bệnh là 0,986 chứ không phải 1, vì 3 bệnh nhân không mắc bệnh nào được tính Recall bằng 0 (Mục~\ref{sec:metrics}).
 
 \begin{table}[htbp]
 \centering
@@ -1242,13 +1242,13 @@ Cấu hình & \texttt{disc\_herniation} R / P & \texttt{spondylolisthesis} R / P
 \midrule
 Luôn đoán ``có'' cho các bệnh phổ biến (tỉ lệ $\ge 0{,}5$) & 0 / 0 & 0 / 0 & 0,634 & 0,804 / 0,894\\
 Luôn đoán ``có'' cho cả 7 bệnh & 1,000 / 0,301 & 1,000 / 0,181 & 0,744 & 0,643 / 0,986\\
-\textit{Lấy mẫu + trọng số}, có dừng sớm & 0,846 / 0,327 & 0,744 / 0,248 & 0,754 & 0,712 / 0,941\\
-\textit{Lấy mẫu + trọng số} & 0,862 / 0,316 & 0,692 / 0,255 & 0,752 & 0,712 / 0,924\\
-\textit{Chỉ lấy mẫu} & 0,738 / 0,310 & 0,692 / 0,239 & 0,747 & 0,710 / 0,930\\
-\textit{Chỉ trọng số} & 0,785 / 0,295 & 0,718 / 0,217 & 0,752 & 0,702 / 0,949\\
+\textit{Sampler + class weights}, có dừng sớm & 0,846 / 0,327 & 0,744 / 0,248 & 0,754 & 0,712 / 0,941\\
+\textit{Sampler + class weights} & 0,862 / 0,316 & 0,692 / 0,255 & 0,752 & 0,712 / 0,924\\
+\textit{Sampler only} & 0,738 / 0,310 & 0,692 / 0,239 & 0,747 & 0,710 / 0,930\\
+\textit{Class weights only} & 0,785 / 0,295 & 0,718 / 0,217 & 0,752 & 0,702 / 0,949\\
 DRW & 0,738 / 0,316 & 0,769 / 0,214 & 0,754 & 0,708 / 0,943\\
-\textit{BCE} & 0,692 / \textbf{0,349} & 0,641 / 0,236 & 0,754 & 0,734 / 0,927\\
-\textit{Lấy mẫu theo tổ hợp} & 0,723 / 0,318 & 0,667 / 0,239 & 0,747 & 0,712 / 0,933\\
+\textit{Weighted BCE} & 0,692 / \textbf{0,349} & 0,641 / 0,236 & 0,754 & 0,734 / 0,927\\
+\textit{Label-combination sampling} & 0,723 / 0,318 & 0,667 / 0,239 & 0,747 & 0,712 / 0,933\\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -1258,10 +1258,10 @@ Mã nguồn nằm trong thư mục \texttt{3\_Notebook/kaggle\_kernel/}, dự đ
 {\sloppy
 \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
  \item Cấu hình khóa API Kaggle bằng biến \texttt{KAGGLE\_CONFIG\_DIR} (không đưa khóa lên kho mã công khai).
- \item Mô hình nhãn bệnh nhân (bản v4 trong Bảng~\ref{tab:ablation}), 3 seed: \texttt{push\_v5} (tên kernel lấy theo thứ tự tạo, không theo số phiên bản). Nhãn từng đĩa, 3 seed: \texttt{push\_level2}. Nhãn từng đĩa + lấy mẫu cân bằng, 3 seed: \texttt{push\_bal3}.
+ \item Mô hình patient labels (bản v4 trong Bảng~\ref{tab:ablation}), 3 seed: \texttt{push\_v5} (tên kernel lấy theo thứ tự tạo, không theo số phiên bản). Disc labels, 3 seed: \texttt{push\_level2}. Disc labels + sampler, 3 seed: \texttt{push\_bal3}.
  \item Đánh giá chéo 5-fold và thí nghiệm bỏ trọng số bệnh hiếm: \texttt{push\_cvlevel}.
  \item Sáu cách xử lý mất cân bằng (Mục~\ref{sec:imbalance}): \texttt{push\_imb}.
- \item Cải thiện cho \texttt{disc\_herniation} (Mục~\ref{sec:hernia}): \texttt{push\_herniA} (phân tích nguyên nhân), \texttt{push\_herniB} (thử \textit{Thêm lát hai bên}, \textit{Chỉ T2}, \textit{Khung phía sau}, \textit{Thêm 2 khối và trọng số $\times$2}), \texttt{push\_herniC} (\textit{Thêm lát hai bên} với seed thứ hai).
+ \item Cải thiện cho \texttt{disc\_herniation} (Mục~\ref{sec:hernia}): \texttt{push\_herniA} (phân tích nguyên nhân), \texttt{push\_herniB} (thử \textit{Bilateral slabs}, \textit{T2 only}, \textit{Posterior crop}, \textit{Two extra blocks + weight $\times$2}), \texttt{push\_herniC} (\textit{Bilateral slabs} với seed thứ hai).
  \item Ghép mô hình cuối và tính số liệu so sánh với bài báo: \texttt{3\_Notebook/tools/final\_hernia.py} và \texttt{3\_Notebook/tools/paper\_protocol.py}. Các script này chỉ đọc dự đoán đã lưu, không cần GPU.
  \item Notebook \texttt{3\_Notebook/MedClip\_TaiLapKetQua.ipynb} tính lại các bảng chính từ dự đoán đã lưu.
 \end{enumerate}\par}
