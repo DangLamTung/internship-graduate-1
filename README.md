@@ -26,7 +26,7 @@ code/
     tools/                     # table aggregation, bootstrap tests
     legacy/                    # v1 baseline, ablations, normalisation experiment
 report/
-  BAO_CAO_DangLamTung_2370506.pdf            # full report (Vietnamese, 54 pages)
+  BAO_CAO_DangLamTung_2370506.pdf            # full report (Vietnamese, 55 pages)
   AI_STATEMENT.pdf
   latex/                       # LaTeX source and figures
 data/README.md                 # where to download SPIDER
